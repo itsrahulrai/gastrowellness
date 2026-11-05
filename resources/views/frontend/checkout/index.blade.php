@@ -1,153 +1,379 @@
 @extends('layouts.app')
-@section('title', 'Checkout')
+
+@section('title', 'Secure Checkout - GastroWellness')
+
+@push('styles')
+<style>
+    .kpv-checkout-banner {
+        background: #FFFFFF;
+        border-bottom: 1px solid #CBD5E1;
+        padding: 1.25rem 0;
+    }
+    .kpv-checkout-card {
+        background: #FFFFFF;
+        border: 1.5px solid #CBD5E1;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 4px 20px rgba(6, 78, 59, 0.04);
+        margin-bottom: 24px;
+    }
+    .kpv-checkout-header {
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: #064E3B;
+        padding-bottom: 12px;
+        margin-bottom: 20px;
+        border-bottom: 1.5px solid #F1F5F9;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .kpv-form-label {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 6px;
+    }
+    .kpv-form-control {
+        border: 1.5px solid #CBD5E1;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 0.92rem;
+        font-weight: 500;
+        color: #111827;
+        transition: all 0.2s ease;
+    }
+    .kpv-form-control:focus {
+        border-color: #087A45;
+        box-shadow: 0 0 0 3px rgba(8, 122, 69, 0.12);
+        outline: none;
+    }
+    .kpv-payment-card {
+        border: 1.5px solid #CBD5E1;
+        border-radius: 12px;
+        padding: 16px;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        background: #FFFFFF;
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+    }
+    .kpv-payment-card:hover {
+        border-color: #087A45;
+        background: #F8FAF8;
+    }
+    .kpv-payment-card.selected-payment {
+        border-color: #087A45;
+        background: #EFF8F1;
+        box-shadow: 0 0 0 2px rgba(8, 122, 69, 0.15);
+    }
+    .kpv-checkout-summary-card {
+        background: #FFFFFF;
+        border: 1.5px solid #CBD5E1;
+        border-radius: 18px;
+        padding: 24px;
+        box-shadow: 0 4px 20px rgba(6, 78, 59, 0.05);
+    }
+    .kpv-summary-breakdown-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: #111827;
+        margin-bottom: 12px;
+    }
+    .kpv-summary-breakdown-row strong {
+        color: #000000;
+        font-weight: 800;
+    }
+    .kpv-place-order-btn {
+        width: 100%;
+        padding: 14px 20px;
+        background: #064E3B;
+        border: none;
+        border-radius: 10px;
+        color: #FFFFFF;
+        font-size: 1rem;
+        font-weight: 800;
+        letter-spacing: 0.3px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 14px rgba(6, 78, 59, 0.2);
+        cursor: pointer;
+    }
+    .kpv-place-order-btn:hover {
+        background: #087A45;
+        color: #FFFFFF;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 18px rgba(8, 122, 69, 0.28);
+    }
+    .saved-addr-card {
+        border: 1.5px solid #CBD5E1 !important;
+        border-radius: 12px;
+        transition: all 0.2s ease;
+        background: #FFFFFF;
+    }
+    .saved-addr-card:hover {
+        border-color: #087A45 !important;
+        background: #F8FAF8;
+    }
+    .saved-addr-card.selected-addr {
+        border-color: #087A45 !important;
+        background: #EFF8F1 !important;
+        box-shadow: 0 0 0 2px rgba(8, 122, 69, 0.2);
+    }
+</style>
+@endpush
+
 @section('content')
-<div class="breadcrumb-kkt">
-    <div class="container">
-        <nav><ol class="breadcrumb mb-0" style="font-size:.84rem;">
-            <li class="breadcrumb-item"><a href="{{ route('home') }}">Home</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('cart.index') }}">Cart</a></li>
-            <li class="breadcrumb-item active">Checkout</li>
-        </ol></nav>
-    </div>
-</div>
 
-<section class="py-4">
-<div class="container">
-<form method="POST" action="{{ route('checkout.process') }}" id="checkout-form">
-    @csrf
-    <div class="row g-4">
-        <div class="col-lg-7">
-            {{-- Saved Addresses --}}
-            @if($addresses->count())
-            <div class="p-4 bg-white rounded-4 border mb-4">
-                <h6 class="fw-700 mb-3">Saved Addresses</h6>
-                @foreach($addresses as $addr)
-                <div class="border rounded-3 p-3 mb-2" onclick="fillAddress({{ json_encode($addr) }}, this)"
-                     style="cursor:pointer;transition:all .2s;" id="addr-{{ $addr->id }}">
-                    <div class="d-flex justify-content-between">
-                        <strong style="font-size:.88rem;">{{ $addr->name }}</strong>
-                        <span class="badge" style="background:var(--kkt-light);color:var(--kkt-primary);font-size:.7rem;">{{ ucfirst($addr->type) }}</span>
-                    </div>
-                    <div style="font-size:.82rem;color:#555;margin-top:4px;">{{ $addr->full_address }}</div>
+    {{-- Title & Breadcrumbs Banner --}}
+    <section class="kpv-checkout-banner">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h2 class="fw-bold mb-1" style="color: #064E3B;">
+                        <i class="fa-solid fa-lock text-success me-2"></i> Secure Checkout
+                    </h2>
+                    <p class="font-14 m-0" style="color: #111827; font-weight: 500;">Provide delivery address and complete your order.</p>
                 </div>
-                @endforeach
-            </div>
-            @endif
-
-            {{-- Shipping Details --}}
-            <div class="p-4 bg-white rounded-4 border mb-4">
-                <h6 class="fw-700 mb-3">Shipping Information</h6>
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <label class="form-label fw-600" style="font-size:.85rem;">Full Name *</label>
-                        <input type="text" name="shipping_name" class="form-control @error('shipping_name') is-invalid @enderror" value="{{ old('shipping_name', Auth::user()->name) }}" required>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label fw-600" style="font-size:.85rem;">Phone *</label>
-                        <input type="tel" name="shipping_phone" class="form-control @error('shipping_phone') is-invalid @enderror" value="{{ old('shipping_phone', Auth::user()->phone) }}" required>
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label fw-600" style="font-size:.85rem;">Address Line 1 *</label>
-                        <input type="text" name="shipping_address_line1" id="addr_line1" class="form-control" value="{{ old('shipping_address_line1') }}" required>
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label fw-600" style="font-size:.85rem;">Address Line 2</label>
-                        <input type="text" name="shipping_address_line2" id="addr_line2" class="form-control" value="{{ old('shipping_address_line2') }}">
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label fw-600" style="font-size:.85rem;">City *</label>
-                        <input type="text" name="shipping_city" id="addr_city" class="form-control" value="{{ old('shipping_city') }}" required>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label fw-600" style="font-size:.85rem;">State *</label>
-                        <input type="text" name="shipping_state" id="addr_state" class="form-control" value="{{ old('shipping_state') }}" required>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label fw-600" style="font-size:.85rem;">Pincode *</label>
-                        <input type="text" name="shipping_pincode" id="addr_pincode" class="form-control" value="{{ old('shipping_pincode') }}" required>
-                    </div>
-                </div>
-            </div>
-
-            {{-- Payment Method --}}
-            <div class="p-4 bg-white rounded-4 border">
-                <h6 class="fw-700 mb-3">Payment Method</h6>
-                <div class="d-flex flex-column gap-3">
-                    <label class="d-flex align-items-center gap-3 p-3 border rounded-3" style="cursor:pointer;">
-                        <input type="radio" name="payment_method" value="razorpay" checked class="form-check-input mt-0">
-                        <div>
-                            <div class="fw-600" style="font-size:.9rem;">Online Payment</div>
-                            <div style="font-size:.78rem;color:#6c757d;">Cards, UPI, Net Banking, Wallets via Razorpay</div>
-                        </div>
-                        <img src="https://razorpay.com/favicon.png" height="24" class="ms-auto">
-                    </label>
-                    <label class="d-flex align-items-center gap-3 p-3 border rounded-3" style="cursor:pointer;">
-                        <input type="radio" name="payment_method" value="cod" class="form-check-input mt-0">
-                        <div>
-                            <div class="fw-600" style="font-size:.9rem;">Cash on Delivery</div>
-                            <div style="font-size:.78rem;color:#6c757d;">Pay when you receive the order</div>
-                        </div>
-                     <div class="ms-auto fw-bold text-success fs-5">
-                            ₹
-                        </div>
-                    </label>
-                </div>
-                <div class="mt-3">
-                    <label class="form-label fw-600" style="font-size:.85rem;">Order Notes (Optional)</label>
-                    <textarea name="notes" class="form-control" rows="2" placeholder="Any special instructions..."></textarea>
+                <div class="col-md-6 text-md-end mt-2 mt-md-0">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0 justify-content-md-end font-13">
+                            <li class="breadcrumb-item"><a href="{{ route('home') }}" class="text-decoration-none" style="color: #111827; font-weight: 600;"><i class="fa-regular fa-house me-1 text-success"></i>Home</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('cart.index') }}" class="text-decoration-none" style="color: #111827; font-weight: 600;">Cart</a></li>
+                            <li class="breadcrumb-item active fw-bold" style="color: #064E3B;" aria-current="page">Checkout</li>
+                        </ol>
+                    </nav>
                 </div>
             </div>
         </div>
+    </section>
 
-        {{-- Order Summary --}}
-        <div class="col-lg-5">
-            <div class="p-4 bg-white rounded-4 border" style="position:sticky;top:80px;">
-                <h6 class="fw-700 mb-3">Order Summary</h6>
-                @foreach($items as $item)
-                <div class="d-flex gap-3 align-items-center mb-3">
-                    <div class="position-relative">
-                        <img src="{{ $item->product->thumbnail_url }}" style="width:52px;height:52px;object-fit:cover;border-radius:8px;">
-                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill" style="background:var(--kkt-primary);font-size:.65rem;">{{ $item->quantity }}</span>
+    {{-- Checkout Form Section --}}
+    <section class="py-5" style="background-color: var(--kpv-bg);">
+        <div class="container">
+            <form method="POST" action="{{ route('checkout.process') }}" id="checkout-form">
+                @csrf
+                <div class="row g-4">
+                    
+                    {{-- Left Column: Addresses & Payment --}}
+                    <div class="col-lg-7">
+                        
+                        {{-- Saved Addresses --}}
+                        @if($addresses->count())
+                            <div class="kpv-checkout-card">
+                                <h6 class="kpv-checkout-header">
+                                    <i class="fa-solid fa-location-dot text-success"></i> Choose from Saved Addresses
+                                </h6>
+                                <div class="row g-2">
+                                    @foreach($addresses as $addr)
+                                        <div class="col-md-6">
+                                            <div class="p-3 h-100 saved-addr-card" 
+                                                 onclick="fillAddress({{ json_encode($addr) }}, this)"
+                                                 style="cursor: pointer;" 
+                                                 id="addr-{{ $addr->id }}">
+                                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                                    <strong class="font-14" style="color: #111827;">{{ $addr->name }}</strong>
+                                                    <span class="badge font-11 px-2 py-1" style="background:#EFF8F1;color:#064E3B;border:1px solid #B8DFC7;">{{ ucfirst($addr->type) }}</span>
+                                                </div>
+                                                <div class="font-12" style="color: #1F2937; line-height: 1.5; font-weight: 500;">{{ $addr->full_address }}</div>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+
+                        {{-- Delivery / Shipping Form --}}
+                        <div class="kpv-checkout-card">
+                            <h5 class="kpv-checkout-header">
+                                <i class="fa-solid fa-truck-ramp-box text-success"></i> Shipping &amp; Delivery Address
+                            </h5>
+                            
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="kpv-form-label">Full Name <span class="text-danger">*</span></label>
+                                    <input type="text" name="shipping_name" class="form-control kpv-form-control @error('shipping_name') is-invalid @enderror" value="{{ old('shipping_name', Auth::user()->name) }}" placeholder="Enter full name" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="kpv-form-label">Mobile Phone Number <span class="text-danger">*</span></label>
+                                    <input type="tel" name="shipping_phone" class="form-control kpv-form-control @error('shipping_phone') is-invalid @enderror" value="{{ old('shipping_phone', Auth::user()->phone) }}" placeholder="10-digit mobile number" required>
+                                </div>
+                                <div class="col-12">
+                                    <label class="kpv-form-label">Street Address Line 1 <span class="text-danger">*</span></label>
+                                    <input type="text" name="shipping_address_line1" id="addr_line1" class="form-control kpv-form-control" value="{{ old('shipping_address_line1') }}" placeholder="Flat / House No. / Building / Street" required>
+                                </div>
+                                <div class="col-12">
+                                    <label class="kpv-form-label">Address Line 2 (Optional)</label>
+                                    <input type="text" name="shipping_address_line2" id="addr_line2" class="form-control kpv-form-control" value="{{ old('shipping_address_line2') }}" placeholder="Landmark / Area / Colony">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="kpv-form-label">City <span class="text-danger">*</span></label>
+                                    <input type="text" name="shipping_city" id="addr_city" class="form-control kpv-form-control" value="{{ old('shipping_city') }}" placeholder="City" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="kpv-form-label">State <span class="text-danger">*</span></label>
+                                    <input type="text" name="shipping_state" id="addr_state" class="form-control kpv-form-control" value="{{ old('shipping_state') }}" placeholder="State" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="kpv-form-label">Pincode <span class="text-danger">*</span></label>
+                                    <input type="text" name="shipping_pincode" id="addr_pincode" class="form-control kpv-form-control" value="{{ old('shipping_pincode') }}" placeholder="6-digit Pincode" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- Payment Method Selection --}}
+                        <div class="kpv-checkout-card">
+                            <h5 class="kpv-checkout-header">
+                                <i class="fa-solid fa-credit-card text-success"></i> Select Payment Method
+                            </h5>
+                            
+                            <div class="d-flex flex-column gap-3">
+                                <label class="kpv-payment-card selected-payment" id="payment-label-razorpay">
+                                    <input type="radio" name="payment_method" value="razorpay" checked class="form-check-input mt-1" onchange="updatePaymentCardStyles()">
+                                    <div class="flex-grow-1">
+                                        <div class="fw-bold font-14" style="color: #111827;">Online Payment (UPI, Debit/Credit Card, NetBanking)</div>
+                                        <div class="font-12 mt-1" style="color: #374151; font-weight: 500;">Fast &amp; secure instant confirmation via Razorpay</div>
+                                    </div>
+                                    <span class="badge font-11 fw-bold px-2 py-1" style="background:#EFF8F1;color:#064E3B;border:1px solid #B8DFC7;">RECOMMENDED</span>
+                                </label>
+
+                                <label class="kpv-payment-card" id="payment-label-cod">
+                                    <input type="radio" name="payment_method" value="cod" class="form-check-input mt-1" onchange="updatePaymentCardStyles()">
+                                    <div class="flex-grow-1">
+                                        <div class="fw-bold font-14" style="color: #111827;">Cash on Delivery (COD)</div>
+                                        <div class="font-12 mt-1" style="color: #374151; font-weight: 500;">Pay in cash or UPI when medicine is delivered at your doorstep</div>
+                                    </div>
+                                    <span class="font-16 text-success fw-bold">₹</span>
+                                </label>
+                            </div>
+
+                            <div class="mt-4 pt-3 border-top">
+                                <label class="kpv-form-label">Order Instructions / Delivery Notes (Optional)</label>
+                                <textarea name="notes" class="form-control kpv-form-control" rows="2" placeholder="E.g. Call before delivery, leave with guard, preferred delivery time..."></textarea>
+                            </div>
+                        </div>
+
                     </div>
-                    <div class="flex-grow-1">
-                        <div style="font-size:.85rem;font-weight:600;">{{ Str::limit($item->product->name, 30) }}</div>
-                        @if($item->productVariant)<div style="font-size:.75rem;color:#6c757d;">{{ $item->productVariant->label }}</div>@endif
+
+                    {{-- Right Column: Order Items & Summary --}}
+                    <div class="col-lg-5">
+                        <div class="kpv-checkout-summary-card sticky-top" style="top: 100px;">
+                            <h5 class="fw-bold mb-3 pb-2 border-bottom d-flex align-items-center justify-content-between" style="color: #064E3B;">
+                                <span>Order Summary</span>
+                                <span class="badge rounded-pill font-11 px-2 py-1" style="background:#EFF8F1;color:#064E3B;border:1px solid #B8DFC7;font-weight:700;">
+                                    {{ $items->sum('quantity') }} {{ Str::plural('Item', $items->sum('quantity')) }}
+                                </span>
+                            </h5>
+                            
+                            {{-- Products List --}}
+                            <div class="mb-3" style="max-height: 290px; overflow-y: auto;">
+                                @foreach($items as $item)
+                                    <div class="d-flex align-items-center gap-3 py-2 border-bottom">
+                                        <div style="width: 54px; height: 54px; border-radius: 10px; background: #F8FAF8; border: 1.5px solid #CBD5E1; display: flex; align-items: center; justify-content: center; padding: 4px; flex-shrink: 0; overflow: hidden;">
+                                            <img src="{{ $item->product->thumbnail_url }}" alt="{{ $item->product->name }}" style="max-height: 100%; max-width: 100%; object-fit: contain;" onerror="this.onerror=null;this.src='{{ base_public_url('template/media/products/no-product.jpg') }}';">
+                                        </div>
+                                        <div class="flex-grow-1" style="min-width: 0;">
+                                            <div class="fw-bold font-13 text-truncate" style="color: #111827;" title="{{ $item->product->name }}">{{ $item->product->name }}</div>
+                                            <div class="font-12 mt-1" style="color: #374151; font-weight: 600;">
+                                                Qty: <strong style="color: #000000;">{{ $item->quantity }}</strong>
+                                                @if($item->productVariant)
+                                                    &bull; <span class="badge font-10" style="background:#F1F5F9;color:#111827;border:1px solid #CBD5E1;">{{ $item->productVariant->label }}</span>
+                                                @endif
+                                            </div>
+                                        </div>
+                                        <div class="fw-bold font-14 flex-shrink-0" style="color: #087A45; font-weight: 800;">
+                                            {{ money($item->line_total) }}
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            {{-- Summary Breakdown --}}
+                            <div class="kpv-summary-breakdown-row">
+                                <span>Cart Subtotal</span>
+                                <strong>{{ money($totals['subtotal']) }}</strong>
+                            </div>
+
+                            @if($totals['discount'] > 0)
+                                <div class="kpv-summary-breakdown-row">
+                                    <span>Discount Applied</span>
+                                    <strong class="text-danger">-{{ money($totals['discount']) }}</strong>
+                                </div>
+                            @endif
+
+                            <div class="kpv-summary-breakdown-row">
+                                <span>Shipping &amp; Delivery</span>
+                                @if($totals['shippingCharge'] > 0)
+                                    <strong>{{ money($totals['shippingCharge']) }}</strong>
+                                @else
+                                    <strong class="text-success"><i class="fa-solid fa-truck-fast me-1"></i> FREE</strong>
+                                @endif
+                            </div>
+
+                            <hr class="my-3" style="border-color: #CBD5E1;">
+
+                            {{-- Grand Total --}}
+                            <div class="d-flex justify-content-between align-items-baseline mb-4">
+                                <div>
+                                    <span class="h6 fw-bold m-0 d-block" style="color: #111827; font-size: 1.05rem;">Grand Total</span>
+                                    <small class="font-11 d-block" style="color: #374151; font-weight: 600;">Inclusive of all applicable taxes</small>
+                                </div>
+                                <span class="h4 fw-bold m-0" style="color: #064E3B; font-weight: 800;">{{ money($totals['total']) }}</span>
+                            </div>
+
+                            {{-- Place Order Button --}}
+                            <button type="submit" class="kpv-place-order-btn">
+                                <i class="fa-solid fa-lock"></i> Place Secure Order
+                            </button>
+
+                            {{-- Security Assurance --}}
+                            <p class="text-center font-12 mt-3 mb-0" style="color: #111827; font-weight: 600;">
+                                <i class="fa-solid fa-shield-check text-success me-1"></i> 256-Bit SSL Encrypted &amp; Safe Checkout
+                            </p>
+                        </div>
                     </div>
-                    <div style="font-weight:700;font-size:.9rem;">₹{{ number_format($item->line_total, 2) }}</div>
+
                 </div>
-                @endforeach
-                <hr>
-                <div class="d-flex justify-content-between mb-2"><span class="text-muted" style="font-size:.87rem;">Subtotal</span><span>₹{{ number_format($totals['subtotal'], 2) }}</span></div>
-                @if($totals['discount'] > 0)
-                <div class="d-flex justify-content-between mb-2"><span class="text-muted" style="font-size:.87rem;">Discount</span><span class="text-success">-₹{{ number_format($totals['discount'], 2) }}</span></div>
-                @endif
-                {{-- <div class="d-flex justify-content-between mb-2"><span class="text-muted" style="font-size:.87rem;">Shipping</span><span>{{ $totals['shippingCharge'] > 0 ? '₹'.number_format($totals['shippingCharge'],2) : 'Free' }}</span></div> --}}
-                <hr>
-                <div class="d-flex justify-content-between fw-700 mb-4" style="font-size:1.1rem;">
-                    <span>Total</span><span style="color:var(--kkt-primary);">₹{{ number_format($totals['total'], 2) }}</span>
-                </div>
-                <button type="submit" class="btn btn-primary w-100 py-2 fw-700" style="border-radius:10px;font-size:1rem;">
-                    <i class="bi bi-lock me-2"></i>Place Order
-                </button>
-                <p class="text-center mt-3" style="font-size:.75rem;color:#6c757d;"><i class="bi bi-shield-check me-1"></i>Secured by 256-bit SSL encryption</p>
-            </div>
+            </form>
         </div>
-    </div>
-</form>
-</div>
-</section>
+    </section>
+
+@endsection
 
 @push('scripts')
 <script>
-function fillAddress(addr, el) {
-    document.querySelectorAll('[id^="addr-"]').forEach(e => e.style.borderColor = '#e9ecef');
-    el.style.borderColor = 'var(--kkt-primary)';
-    document.getElementById('addr_line1').value  = addr.address_line1 || '';
-    document.getElementById('addr_line2').value  = addr.address_line2 || '';
-    document.getElementById('addr_city').value   = addr.city || '';
-    document.getElementById('addr_state').value  = addr.state || '';
-    document.getElementById('addr_pincode').value= addr.pincode || '';
-}
+    function fillAddress(addr, el) {
+        document.querySelectorAll('.saved-addr-card').forEach(e => {
+            e.classList.remove('selected-addr');
+        });
+        el.classList.add('selected-addr');
+
+        document.getElementById('addr_line1').value = addr.address_line1 || '';
+        document.getElementById('addr_line2').value = addr.address_line2 || '';
+        document.getElementById('addr_city').value = addr.city || '';
+        document.getElementById('addr_state').value = addr.state || '';
+        document.getElementById('addr_pincode').value = addr.pincode || '';
+    }
+
+    function updatePaymentCardStyles() {
+        const razorpayRadio = document.querySelector('input[name="payment_method"][value="razorpay"]');
+        const razorpayCard = document.getElementById('payment-label-razorpay');
+        const codCard = document.getElementById('payment-label-cod');
+
+        if (razorpayRadio && razorpayRadio.checked) {
+            razorpayCard.classList.add('selected-payment');
+            codCard.classList.remove('selected-payment');
+        } else {
+            codCard.classList.add('selected-payment');
+            razorpayCard.classList.remove('selected-payment');
+        }
+    }
 </script>
 @endpush
-@endsection

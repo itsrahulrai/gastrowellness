@@ -34,8 +34,24 @@ class CustomerDashboardController extends Controller
     public function orders(Request $request)
     {
         $query = Auth::user()->orders()->with('items.product')->latest();
-        if ($request->filled('status')) $query->where('status', $request->status);
+        if ($request->filled('status')) {
+            $status = $request->status;
+            if ($status === 'shipped' || $status === 'in_transit') {
+                $query->whereIn('status', ['shipped', 'in_transit']);
+            } else {
+                $query->where('status', $status);
+            }
+        }
         $orders = $query->paginate(10);
+
+        if ($request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'count'   => $orders->total(),
+                'html'    => view('customer.orders.partials.list', compact('orders'))->render(),
+            ]);
+        }
+
         return view('customer.orders.index', compact('orders'));
     }
 
@@ -115,16 +131,26 @@ class CustomerDashboardController extends Controller
 
     public function storeAddress(Request $request)
     {
+        if ($request->has('phone')) {
+            $request->merge(['phone' => preg_replace('/[^0-9]/', '', (string)$request->phone)]);
+        }
+        if ($request->has('pincode')) {
+            $request->merge(['pincode' => preg_replace('/[^0-9]/', '', (string)$request->pincode)]);
+        }
+
         $data = $request->validate([
             'name'             => 'required|string|max:100',
-            'phone'            => 'required|string|max:15',
+            'phone'            => ['required', 'digits:10'],
             'address_line1'    => 'required|string|max:200',
             'address_line2'    => 'nullable|string|max:200',
             'city'             => 'required|string|max:100',
             'state'            => 'required|string|max:100',
-            'pincode'          => 'required|string|max:10',
+            'pincode'          => ['required', 'digits:6'],
             'type'             => 'in:home,work,other',
             'is_default'       => 'boolean',
+        ], [
+            'phone.digits'     => 'Mobile phone must be exactly 10 digits.',
+            'pincode.digits'   => 'Pincode must be exactly 6 digits.',
         ]);
 
         $data['user_id'] = Auth::id();

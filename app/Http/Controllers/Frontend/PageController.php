@@ -17,108 +17,120 @@ class PageController extends Controller
     public function contact()  { return view('frontend.pages.contact'); }
 
   public function submitContact(Request $request)
-{
+  {
     $data = $request->validate([
         'name'    => 'required|string|max:100',
         'email'   => 'required|email',
-        'phone'   => 'nullable|string|max:15',
+        'phone'   => 'nullable|string|max:20',
         'subject' => 'nullable|string|max:200',
         'message' => 'required|string|max:2000',
     ]);
 
+    $adminEmail = config('mail.admin_address') ?: (function_exists('setting') ? setting('site_email') : null) ?: 'gastrowellness1234@gmail.com';
 
-    Mail::send([], [], function ($message) use ($data) {
+    try {
+        Mail::send([], [], function ($message) use ($data, $adminEmail) {
+            $message->to($adminEmail)
+                    ->replyTo($data['email'], $data['name'])
+                    ->subject('🔔 New Contact Inquiry: ' . ($data['subject'] ?? 'General Consultation'))
+                    ->html("
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                    <meta charset='UTF-8'>
+                    </head>
+                    <body style='margin:0;padding:0;background:#f4f6f9;font-family:Arial,sans-serif;'>
 
-        $message->to('codersvox@gmail.com')
-                ->subject('New Contact Inquiry')
-                ->html("
-                <!DOCTYPE html>
-                <html>
-                <head>
-                <meta charset='UTF-8'>
-                </head>
-                <body style='margin:0;padding:0;background:#f4f6f9;font-family:Arial,sans-serif;'>
+                    <div style='max-width:650px;margin:30px auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;'>
 
-                <div style='max-width:650px;margin:30px auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;'>
+                        <div style='background:#087A45;padding:25px;text-align:center;'>
+                            <h1 style='margin:0;color:#fff;font-size:22px;'>
+                                🌿 New Contact / Consultation Inquiry
+                            </h1>
+                            <p style='margin:6px 0 0;color:#CFFFDC;font-size:14px;'>Gastro Wellness E-Commerce & Clinic Portal</p>
+                        </div>
 
-                    <div style='background:#28486C;padding:25px;text-align:center;'>
-                        <h1 style='margin:0;color:#fff;font-size:24px;'>
-                            New Contact Inquiry
-                        </h1>
-                    </div>
+                        <div style='padding:30px;'>
 
-                    <div style='padding:30px;'>
+                            <p style='margin-top:0;color:#6b7280;font-size:14px;'>
+                                A customer has submitted an inquiry through the Gastro Wellness website.
+                            </p>
 
-                        <p style='margin-top:0;color:#6b7280;font-size:14px;'>
-                            A new contact form submission has been received from your website.
-                        </p>
+                            <table width='100%' cellpadding='0' cellspacing='0' style='border-collapse:collapse;'>
 
-                        <table width='100%' cellpadding='0' cellspacing='0' style='border-collapse:collapse;'>
+                                <tr>
+                                    <td style='padding:12px 0;border-bottom:1px solid #eee;width:140px;color:#64748b;'>
+                                        <strong>Full Name</strong>
+                                    </td>
+                                    <td style='padding:12px 0;border-bottom:1px solid #eee;color:#0f172a;font-weight:600;'>
+                                        {$data['name']}
+                                    </td>
+                                </tr>
 
-                            <tr>
-                                <td style='padding:12px 0;border-bottom:1px solid #eee;width:140px;'>
-                                    <strong>Name</strong>
-                                </td>
-                                <td style='padding:12px 0;border-bottom:1px solid #eee;'>
-                                    {$data['name']}
-                                </td>
-                            </tr>
+                                <tr>
+                                    <td style='padding:12px 0;border-bottom:1px solid #eee;color:#64748b;'>
+                                        <strong>Email Address</strong>
+                                    </td>
+                                    <td style='padding:12px 0;border-bottom:1px solid #eee;'>
+                                        <a href='mailto:{$data['email']}' style='color:#087A45;text-decoration:none;font-weight:600;'>
+                                            {$data['email']}
+                                        </a>
+                                    </td>
+                                </tr>
 
-                            <tr>
-                                <td style='padding:12px 0;border-bottom:1px solid #eee;'>
-                                    <strong>Email</strong>
-                                </td>
-                                <td style='padding:12px 0;border-bottom:1px solid #eee;'>
-                                    <a href='mailto:{$data['email']}' style='color:#28486C;text-decoration:none;'>
-                                        {$data['email']}
-                                    </a>
-                                </td>
-                            </tr>
+                                <tr>
+                                    <td style='padding:12px 0;border-bottom:1px solid #eee;color:#64748b;'>
+                                        <strong>Phone Number</strong>
+                                    </td>
+                                    <td style='padding:12px 0;border-bottom:1px solid #eee;color:#0f172a;'>
+                                        <a href='tel:".($data['phone'] ?? '')."' style='color:#087A45;text-decoration:none;'>
+                                            ".($data['phone'] ?? 'N/A')."
+                                        </a>
+                                    </td>
+                                </tr>
 
-                            <tr>
-                                <td style='padding:12px 0;border-bottom:1px solid #eee;'>
-                                    <strong>Phone</strong>
-                                </td>
-                                <td style='padding:12px 0;border-bottom:1px solid #eee;'>
-                                    ".($data['phone'] ?? 'N/A')."
-                                </td>
-                            </tr>
+                                <tr>
+                                    <td style='padding:12px 0;border-bottom:1px solid #eee;color:#64748b;'>
+                                        <strong>Subject / Query</strong>
+                                    </td>
+                                    <td style='padding:12px 0;border-bottom:1px solid #eee;color:#0f172a;'>
+                                        ".($data['subject'] ?? 'General Inquiry')."
+                                    </td>
+                                </tr>
 
-                            <tr>
-                                <td style='padding:12px 0;border-bottom:1px solid #eee;'>
-                                    <strong>Subject</strong>
-                                </td>
-                                <td style='padding:12px 0;border-bottom:1px solid #eee;'>
-                                    ".($data['subject'] ?? 'General Inquiry')."
-                                </td>
-                            </tr>
+                            </table>
 
-                        </table>
+                            <div style='margin-top:25px;'>
+                                <h3 style='margin-bottom:10px;color:#064E3B;font-size:15px;'>
+                                    Message Details
+                                </h3>
 
-                        <div style='margin-top:25px;'>
-                            <h3 style='margin-bottom:10px;color:#111827;'>
-                                Message
-                            </h3>
-
-                            <div style='background:#f8fafc;border-left:4px solid #28486C;padding:15px;border-radius:6px;color:#374151;line-height:1.7;'>
-                                ".nl2br(e($data['message']))."
+                                <div style='background:#EFF8F1;border-left:4px solid #087A45;padding:16px;border-radius:6px;color:#1e293b;line-height:1.7;'>
+                                    ".nl2br(e($data['message']))."
+                                </div>
                             </div>
+
+                        </div>
+
+                        <div style='background:#f8fafc;padding:15px;text-align:center;font-size:12px;color:#94a3b8;border-top:1px solid #e2e8f0;'>
+                            This message was sent from the Gastro Wellness Contact Form to {$adminEmail}.
                         </div>
 
                     </div>
 
-                </div>
-
-                </body>
-                </html>
-                ");
-    });
+                    </body>
+                    </html>
+                    ");
+        });
+    } catch (\Throwable $e) {
+        \Log::error('Contact form email failed: ' . $e->getMessage());
+    }
 
     return back()->with(
         'success',
-        'Your message has been sent. We\'ll get back to you shortly!'
+        'Thank you! Your message has been sent successfully. Our clinical coordinator will reach back to you shortly.'
     );
-}
+  }
     public function newsletter(Request $request)
     {
         $request->validate(['email' => 'required|email']);

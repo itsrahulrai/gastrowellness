@@ -16,14 +16,18 @@ class ProductRequest extends FormRequest
             'short_description' => 'nullable|string',
             'description'       => 'nullable|string',
             'price'             => 'required|numeric|min:0',
-            'sale_price'        => 'nullable|numeric|min:0|lt:price',
+          'sale_price' => 'nullable|numeric|min:0',
             'cost_price'        => 'nullable|numeric|min:0',
             'stock'             => 'integer|min:0',
             'low_stock_threshold' => 'integer|min:0',
             'manage_stock'      => 'boolean',
             'tax_rate'          => 'numeric|min:0|max:100',
-            'category_id'       => 'required|exists:categories,id',
+            'category_id'       => 'nullable|exists:categories,id',
             'subcategory_id'    => 'nullable|exists:subcategories,id',
+            'category_ids'      => 'required|array|min:1',
+            'category_ids.*'    => 'exists:categories,id',
+            'subcategory_ids'   => 'nullable|array',
+            'subcategory_ids.*' => 'exists:subcategories,id',
             'thumbnail'         => 'nullable|image|max:2048',
             'gallery.*'         => 'nullable|image|max:2048',
             'status'            => 'required|in:active,inactive,draft',
@@ -49,6 +53,16 @@ class ProductRequest extends FormRequest
         }
         if (!$this->filled('sku') && $this->filled('name')) {
             $this->merge(['sku' => 'SCC-' . strtoupper(substr(md5($this->name . time()), 0, 8))]);
+        }
+
+        // The product still keeps a single "primary" category_id / subcategory_id
+        // (used across the existing views/breadcrumbs). Derive it automatically
+        // from the first selected checkbox so the old columns keep working.
+        if ($this->has('category_ids')) {
+            $this->merge(['category_id' => $this->category_ids[0] ?? null]);
+        }
+        if ($this->has('subcategory_ids')) {
+            $this->merge(['subcategory_id' => $this->subcategory_ids[0] ?? null]);
         }
     }
 }

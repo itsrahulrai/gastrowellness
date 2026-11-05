@@ -60,7 +60,16 @@
                         <div style="font-size:.76rem;color:#6c757d;">{{ $order->user->email ?? '' }}</div>
                     </td>
                     <td style="font-size:.84rem;">{{ $order->items->count() }} item(s)</td>
-                    <td style="font-weight:700;color:#2E6F40;">₹{{ number_format($order->total, 2) }}</td>
+                    <td>
+                        <span style="font-weight:700;color:#064E3B;">₹{{ number_format($order->total, 2) }}</span>
+                        <div style="font-size:.72rem;color:#6c757d;">
+                            @if($order->shipping_charge > 0)
+                                Ship: ₹{{ number_format($order->shipping_charge, 2) }}
+                            @else
+                                <span class="text-success font-11">Free Ship</span>
+                            @endif
+                        </div>
+                    </td>
                     <td>
                         <span class="badge {{ $order->payment_status === 'paid' ? 'bg-success' : ($order->payment_status === 'failed' ? 'bg-danger' : 'bg-warning text-dark') }}">
                             {{ ucfirst($order->payment_status) }}

@@ -185,17 +185,27 @@
                                     </td>
 
                                     <td>
-                                        ₹{{ number_format($order->total, 2) }}
+                                        <strong>₹{{ number_format($order->total, 2) }}</strong>
+                                        <div style="font-size:.72rem;color:#6c757d;">
+                                            @if($order->shipping_charge > 0)
+                                                Shipping: ₹{{ number_format($order->shipping_charge, 2) }}
+                                            @else
+                                                <span class="text-success">Free Delivery</span>
+                                            @endif
+                                        </div>
                                     </td>
 
                                     <td>
-                                        {{ ucfirst($order->payment_status) }}
-                                    </td>
-
-                                    <td>
-                                        <span class="badge bg-primary">
-                                            {{ ucfirst($order->status) }}
+                                        <span class="badge {{ $order->payment_status === 'paid' ? 'bg-success' : ($order->payment_status === 'failed' ? 'bg-danger' : 'bg-warning text-dark') }}" style="font-weight:600;padding:5px 10px;border-radius:6px;">
+                                            {{ ucfirst($order->payment_status) }}
                                         </span>
+                                        @if($order->payment_method)
+                                            <div style="font-size:.70rem;color:#6c757d;margin-top:2px;">{{ strtoupper($order->payment_method) }}</div>
+                                        @endif
+                                    </td>
+
+                                    <td>
+                                        {!! $order->status_badge !!}
                                     </td>
 
                                     <td>

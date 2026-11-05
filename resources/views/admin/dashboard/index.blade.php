@@ -113,7 +113,16 @@
                         <tr>
                             <td><strong>#{{ $order->order_number }}</strong></td>
                             <td>{{ $order->user->name ?? 'N/A' }}</td>
-                            <td>₹{{ number_format($order->total, 2) }}</td>
+                            <td>
+                                <strong>₹{{ number_format($order->total, 2) }}</strong>
+                                <div style="font-size:.70rem;color:#6c757d;">
+                                    @if($order->shipping_charge > 0)
+                                        +₹{{ number_format($order->shipping_charge, 2) }} ship
+                                    @else
+                                        <span class="text-success">Free Ship</span>
+                                    @endif
+                                </div>
+                            </td>
                             <td>
                                 <span class="badge {{ $order->payment_status === 'paid' ? 'bg-success' : 'bg-secondary' }}">
                                     {{ ucfirst($order->payment_status) }}

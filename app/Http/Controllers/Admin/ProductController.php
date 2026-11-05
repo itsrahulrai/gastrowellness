@@ -32,7 +32,7 @@ class ProductController extends Controller
             });
         }
         if ($request->filled('category_id')) {
-            $query->where('category_id', $request->category_id);
+            $query->whereHas('categories', fn ($q) => $q->where('categories.id', $request->category_id));
         }
         if ($request->filled('status')) {
             $query->where('status', $request->status);
@@ -78,7 +78,7 @@ class ProductController extends Controller
 
     public function edit(Product $product)
     {
-        $product->load(['images', 'variants', 'category', 'subcategory']);
+        $product->load(['images', 'variants', 'category', 'subcategory', 'categories', 'subcategories']);
         $categories = Category::with('subcategories')->active()->get();
         return view('admin.products.edit', compact('product', 'categories'));
     }

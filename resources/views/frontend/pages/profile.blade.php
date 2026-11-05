@@ -225,7 +225,7 @@
      BREADCRUMB
 ========================= -->
 
-<div class="breadcrumb-kkt">
+<div class="breadcrumb-kkt py-3 page-title-banner border-bottom">
     <div class="container">
         <nav>
             <ol class="breadcrumb mb-0">

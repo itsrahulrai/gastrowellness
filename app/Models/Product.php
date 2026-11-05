@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Model;
@@ -40,6 +41,20 @@ class Product extends Model
     // Relations
     public function category(): BelongsTo    { return $this->belongsTo(Category::class); }
     public function subcategory(): BelongsTo { return $this->belongsTo(Subcategory::class); }
+
+    // Many-to-many: a product can belong to multiple categories / subcategories.
+    // The original category()/subcategory() above still point to the "primary"
+    // category/subcategory (kept for backward compatibility with existing views).
+    public function categories(): BelongsToMany
+    {
+        return $this->belongsToMany(Category::class, 'product_category')->withTimestamps();
+    }
+
+    public function subcategories(): BelongsToMany
+    {
+        return $this->belongsToMany(Subcategory::class, 'product_subcategory')->withTimestamps();
+    }
+
     public function images(): HasMany        { return $this->hasMany(ProductImage::class)->orderBy('sort_order'); }
     public function primaryImage(): HasMany  { return $this->hasMany(ProductImage::class)->where('is_primary', true); }
     public function variants(): HasMany      { return $this->hasMany(ProductVariant::class)->where('is_active', true); }
@@ -65,7 +80,7 @@ class Product extends Model
     {
         return $this->thumbnail
             ? asset('public/storage/' . $this->thumbnail)
-            : asset('images/no-image.png');
+            : base_public_url('template/media/products/no-product.jpg');
     }
 
     public function getAvgRatingAttribute(): float

@@ -234,7 +234,7 @@ body{
 }
 
 .navbar-brand img {
-    height: 75px;
+    height: 112px;
     width: auto;
     /* padding: 5px 0px; */
 }
@@ -601,10 +601,11 @@ footer .logo {
     transform: scale(.98);
 }
 
-/* Mobile */
+/* Mobile - Product Card icon button */
 @media (max-width:576px){
 
-    .btn-add-to-cart{
+    .product-card .btn-add-to-cart,
+    .btn-add-cart.btn-add-to-cart{
         width: 42px !important;
         height: 42px !important;
         min-height: 42px !important;
@@ -613,11 +614,13 @@ footer .logo {
         flex-shrink: 0;
     }
 
-    .btn-add-to-cart span{
+    .product-card .btn-add-to-cart span,
+    .btn-add-cart.btn-add-to-cart span{
         display: none; /* hide text if present */
     }
 
-    .btn-add-to-cart i{
+    .product-card .btn-add-to-cart i,
+    .btn-add-cart.btn-add-to-cart i{
         font-size: 14px !important;
         margin: 0 !important;
     }
@@ -625,14 +628,16 @@ footer .logo {
 }
 @media (max-width:380px){
 
-    .btn-add-to-cart{
+    .product-card .btn-add-to-cart,
+    .btn-add-cart.btn-add-to-cart{
         width: 38px !important;
         height: 38px !important;
         min-height: 38px !important;
         border-radius: 10px !important;
     }
 
-    .btn-add-to-cart i{
+    .product-card .btn-add-to-cart i,
+    .btn-add-cart.btn-add-to-cart i{
         font-size: 13px !important;
     }
 
@@ -651,8 +656,8 @@ footer .logo {
 .hero-banner-img {
     width: 100%;
     height: auto;
-    max-height: 650px;
-    object-fit: cover;
+    /*max-height: 650px;*/
+    /*object-fit: cover;*/
     display: block;
 }
 
@@ -1235,7 +1240,7 @@ ABOUT PAGE
 }
 
 .about-title{
-    font-size:46px;
+    font-size:32px;
     font-weight:700;
     color:var(--kkt-dark);
     line-height:1.2;
@@ -1245,9 +1250,21 @@ ABOUT PAGE
 .about-subtitle{
     font-size:22px;
     color:var(--kkt-secondary);
-    font-weight:600;
+    font-weight:800 !important;
     margin-bottom:25px;
 }
+
+
+.about-subtitle{
+   font-size:24px !important;
+    color:var(--kkt-secondary);
+    font-weight:700 !important;
+    margin-bottom:25px;
+}
+
+
+
+
 
 .about-text{
     font-size:17px;
@@ -1925,7 +1942,7 @@ ABOUT PAGE
     padding: 56px 0 36px;
 }
 
-.gw-logo img { max-height: 75px; margin-bottom: 16px; }
+.gw-logo img { max-height: 100px; margin-bottom: 16px; }
 .gw-brand p { line-height: 1.85; font-size: 0.88rem; font-weight: 600;  color:var(--kkt-text); margin-bottom: 20px; }
 
 .gw-newsletter strong {

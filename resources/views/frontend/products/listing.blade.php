@@ -1,101 +1,275 @@
 @extends('layouts.app')
-@section('title', 'Shop')
+
+@section('title', 'Shop Ayurvedic Remedies & Digestive Healthcare Products')
+@section('meta_description', 'Explore clinical doctor-formulated Ayurvedic treatments for anorectal, gastrointestinal, and digestive wellness at GastroWellness.')
 
 @section('content')
-<div class="breadcrumb-kkt">
-    <div class="container">
-        <nav>
-            <ol class="breadcrumb mb-0">
-                <li class="breadcrumb-item">
-                    <a href="{{ route('home') }}">
-                        <i class="bi bi-house-door-fill me-1"></i>
-                        Home
-                    </a>
-                </li>
-                <li class="breadcrumb-item active">
-                    Shop
-                </li>
-            </ol>
-        </nav>
-    </div>
-</div>
 
-<section class="py-4">
-    <div class="container">
-        <div class="row g-4">
-            {{-- Sidebar Filters --}}
-            <div class="col-lg-3">
-                <div class="p-4 bg-white rounded-4 border" style="position:sticky;top:80px;">
-                    <h6 class="fw-700 mb-4">Filters</h6>
-                    <form method="GET" id="filter-form">
-                        {{-- Categories --}}
-                        <div class="mb-4">
-                            <div class="fw-600 mb-2" style="font-size:.88rem;">Categories</div>
-                            @foreach($categories as $cat)
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <a href="{{ route('shop.category', $cat->slug) }}" class="text-decoration-none" style="font-size:.85rem;color:{{ request()->route()->getName() === 'shop.category' && request()->route('categorySlug') === $cat->slug ? 'var(--kkt-primary)' : '#555' }};font-weight:{{ request()->route('categorySlug') === $cat->slug ? '700' : '400' }};">{{ $cat->name }}</a>
-                                <span style="font-size:.72rem;color:#aaa;">{{ $cat->products_count }}</span>
+    {{-- Title Banner with Background Image --}}
+    <section class="py-3 py-md-4 page-title-banner border-bottom">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-7">
+                    <span class="badge px-3 py-1 rounded-pill font-12 fw-bold mb-1 mb-md-2" style="background: #EFF8F1; color: #064E3B; border: 1px solid #B8DFC7;">
+                        <i class="fa-solid fa-leaf me-1"></i> Doctor-Formulated Pharmacopeia
+                    </span>
+                    <h2 class="gastro-concern-heading mb-1">All Health Solutions</h2>
+                    <p class="font-13 font-md-14 m-0" style="color: #1E293B; font-weight: 450; line-height: 1.6;">
+                        Time-tested Ayurvedic treatments formulated by CPF clinical proctologists for lasting digestive wellness.
+                    </p>
+                </div>
+                <div class="col-md-5 text-md-end mt-2 mt-md-0">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0 justify-content-md-end font-13">
+                            <li class="breadcrumb-item"><a href="{{ route('home') }}" class="text-decoration-none" style="color: #1E293B; font-weight: 500;"><i class="fa-regular fa-house me-1"></i>Home</a></li>
+                            <li class="breadcrumb-item active fw-bold" aria-current="page" style="color: #064E3B;">Shop</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+
+    {{-- Shop Body --}}
+    <section class="py-4 py-md-5" style="background-color: var(--kpv-bg);">
+        <div class="container">
+            <div class="row g-4">
+                
+                {{-- Desktop Sidebar Filters (Hidden on Mobile, Displayed on Desktop >= 992px) --}}
+                <div class="col-lg-3 d-none d-lg-block">
+                    <div class="shop-filter-card p-4 sticky-top" style="top: 100px; z-index: 10;">
+                        
+                        <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                            <h5 class="filter-header-title m-0">
+                                <i class="fa-solid fa-sliders me-2 text-success"></i> Filters
+                            </h5>
+                            <a href="{{ route('shop') }}" class="text-decoration-none font-12 fw-semibold" style="color: #087A45;">
+                                <i class="fa-solid fa-rotate-left me-1"></i> Reset All
+                            </a>
+                        </div>
+
+                        <form method="GET" id="desktop-filter-form" action="{{ route('shop') }}">
+                            
+                            {{-- Health Concerns --}}
+                            <div class="mb-4">
+                                <h6 class="filter-section-title">Health Concerns</h6>
+                                <div class="filter-concern-scroll d-flex flex-column">
+                                    <a href="{{ route('shop') }}" class="filter-concern-link active">
+                                        <span><i class="fa-solid fa-chevron-right font-10 me-2 text-success"></i> All Products</span>
+                                    </a>
+                                    @foreach($categories as $cat)
+                                        <a href="{{ route('shop.category', $cat->slug) }}" class="filter-concern-link">
+                                            <span>
+                                                <i class="fa-solid fa-chevron-right font-10 me-2 text-muted"></i> 
+                                                {{ $cat->name }}
+                                            </span>
+                                            @if(isset($cat->products_count))
+                                                <span class="filter-count-badge">{{ $cat->products_count }}</span>
+                                            @endif
+                                        </a>
+                                    @endforeach
+                                </div>
                             </div>
+
+                            <hr class="my-3 opacity-25" style="border-color: #B8DFC7;">
+
+                            {{-- Price Range (&#8377;) --}}
+                            <div class="mb-4">
+                                <h6 class="filter-section-title">Price Range (&#8377;)</h6>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="filter-price-group">
+                                        <span class="filter-currency-addon">&#8377;</span>
+                                        <input type="number" name="min_price" class="filter-price-input" placeholder="Min" value="{{ request('min_price') }}">
+                                    </div>
+                                    <span class="text-muted fw-bold font-12">&mdash;</span>
+                                    <div class="filter-price-group">
+                                        <span class="filter-currency-addon">&#8377;</span>
+                                        <input type="number" name="max_price" class="filter-price-input" placeholder="Max" value="{{ request('max_price') }}">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr class="my-3 opacity-25" style="border-color: #B8DFC7;">
+
+                            {{-- Availability --}}
+                            <div class="mb-4">
+                                <h6 class="filter-section-title">Availability</h6>
+                                <label class="filter-check-item">
+                                    <input class="filter-check-input" type="checkbox" name="in_stock" value="1" {{ request('in_stock') ? 'checked' : '' }}>
+                                    <span class="filter-check-label">In Stock Only</span>
+                                </label>
+                                <label class="filter-check-item">
+                                    <input class="filter-check-input" type="checkbox" name="on_sale" value="1" {{ request('on_sale') ? 'checked' : '' }}>
+                                    <span class="filter-check-label">Discounted / On Sale</span>
+                                </label>
+                            </div>
+
+                            <button type="submit" class="btn text-white w-100 py-2 font-14 fw-bold rounded-3 shadow-sm" style="background: #087A45; border: 1px solid #064E3B;">
+                                Apply Filters
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                {{-- Products Grid Column --}}
+                <div class="col-lg-9">
+                    
+                    {{-- Desktop Toolbar (Visible >= 992px) --}}
+                    <div class="d-none d-lg-flex shop-toolbar-card mb-4 align-items-center justify-content-between">
+                        <div class="font-14" style="color: #111827;">
+                            Showing <strong style="color: #064E3B;">{{ $products->total() }}</strong> herbal remedies across all health concerns
+                        </div>
+
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="font-13 fw-semibold" style="color: #1E293B;">Sort By:</span>
+                            <select name="sort" class="shop-sort-select" onchange="document.getElementById('desktop-filter-form').submit();" form="desktop-filter-form">
+                                <option value="latest" {{ request('sort','latest') === 'latest' ? 'selected' : '' }}>Latest Additions</option>
+                                <option value="popular" {{ request('sort') === 'popular' ? 'selected' : '' }}>Customer Favorites</option>
+                                <option value="price_asc" {{ request('sort') === 'price_asc' ? 'selected' : '' }}>Price: Low to High</option>
+                                <option value="price_desc" {{ request('sort') === 'price_desc' ? 'selected' : '' }}>Price: High to Low</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    {{-- Mobile Toolbar (Visible < 992px) --}}
+                    <div class="d-flex d-lg-none shop-toolbar-card mb-3 align-items-center justify-content-between gap-2">
+                        <button type="button" class="mobile-filter-btn" data-bs-toggle="offcanvas" data-bs-target="#mobileFilterDrawer" aria-controls="mobileFilterDrawer">
+                            <i class="fa-solid fa-sliders"></i>
+                            <span>Filters</span>
+                            @if(request('min_price') || request('max_price') || request('in_stock') || request('on_sale'))
+                                <span class="badge bg-danger rounded-pill" style="font-size: 9px; padding: 3px 6px;">Active</span>
+                            @endif
+                        </button>
+
+                        <div class="d-flex align-items-center gap-1">
+                            <select name="sort" class="shop-sort-select py-1 font-12" onchange="document.getElementById('mobile-filter-form').submit();" form="mobile-filter-form">
+                                <option value="latest" {{ request('sort','latest') === 'latest' ? 'selected' : '' }}>Sort: Latest</option>
+                                <option value="popular" {{ request('sort') === 'popular' ? 'selected' : '' }}>Sort: Popular</option>
+                                <option value="price_asc" {{ request('sort') === 'price_asc' ? 'selected' : '' }}>Price: Low to High</option>
+                                <option value="price_desc" {{ request('sort') === 'price_desc' ? 'selected' : '' }}>Price: High to Low</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    {{-- Mobile Results Count --}}
+                    <div class="d-block d-lg-none mb-3 px-1">
+                        <span class="font-12 fw-semibold" style="color: #475569;">
+                            Showing <strong>{{ $products->total() }}</strong> remedies
+                        </span>
+                    </div>
+
+                    {{-- Products List --}}
+                    @if($products->isEmpty())
+                        <div class="text-center py-5 bg-white rounded-4 border p-4 p-md-5 shadow-sm" style="border-color: #B8DFC7 !important;">
+                            <div class="mb-3">
+                                <i class="fa-light fa-box-open fs-1 text-success"></i>
+                            </div>
+                            <h4 class="fw-bold mb-2" style="color: #064E3B;">No Products Found</h4>
+                            <p class="font-14 mb-4" style="color: #111827; max-width: 500px; margin: 0 auto 1.5rem;">
+                                We couldn't find any remedies matching your criteria. Try adjusting or resetting your filters.
+                            </p>
+                            <a href="{{ route('shop') }}" class="btn text-white px-4 py-2 rounded-pill font-14 fw-bold shadow-sm" style="background: #087A45;">
+                                Reset All Filters
+                            </a>
+                        </div>
+                    @else
+                        <div class="row g-2 g-sm-3 g-md-3 g-xl-4">
+                            @foreach($products as $product)
+                                @include('partials.product-card', ['product' => $product, 'colClass' => 'col-xl-4 col-md-6 col-6'])
                             @endforeach
                         </div>
 
-                        {{-- Price Range --}}
-                        <div class="mb-4">
-                            <div class="fw-600 mb-2" style="font-size:.88rem;">Price Range</div>
-                            <div class="d-flex gap-2 align-items-center">
-                                <input type="number" name="min_price" class="form-control form-control-sm" placeholder="Min" value="{{ request('min_price') }}">
-                                <span>—</span>
-                                <input type="number" name="max_price" class="form-control form-control-sm" placeholder="Max" value="{{ request('max_price') }}">
-                            </div>
+                        {{-- Pagination --}}
+                        <div class="mt-4 mt-md-5 d-flex justify-content-center shop-pagination-wrapper">
+                            {{ $products->appends(request()->query())->links() }}
                         </div>
+                    @endif
 
-                        {{-- Availability --}}
-                        <div class="mb-4">
-                            <div class="fw-600 mb-2" style="font-size:.88rem;">Availability</div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="in_stock" id="in_stock" value="1" {{ request('in_stock') ? 'checked' : '' }}>
-                                <label class="form-check-label" for="in_stock" style="font-size:.84rem;">In Stock Only</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="on_sale" id="on_sale" value="1" {{ request('on_sale') ? 'checked' : '' }}>
-                                <label class="form-check-label" for="on_sale" style="font-size:.84rem;">On Sale</label>
-                            </div>
-                        </div>
-
-                        <button type="submit" class="btn btn-primary w-100 btn-sm">Apply Filters</button>
-                        <a href="{{ route('shop') }}" class="btn btn-outline-secondary w-100 btn-sm mt-2">Reset</a>
-                    </form>
-                </div>
-            </div>
-
-            {{-- Products Grid --}}
-            <div class="col-lg-9">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="text-muted" style="font-size:.88rem;">{{ $products->total() }} products found</span>
-                    <select name="sort" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()" form="filter-form">
-                        <option value="latest" {{ request('sort','latest') === 'latest' ? 'selected' : '' }}>Latest</option>
-                        <option value="price_asc" {{ request('sort') === 'price_asc' ? 'selected' : '' }}>Price: Low → High</option>
-                        <option value="price_desc" {{ request('sort') === 'price_desc' ? 'selected' : '' }}>Price: High → Low</option>
-                        <option value="popular" {{ request('sort') === 'popular' ? 'selected' : '' }}>Most Popular</option>
-                    </select>
                 </div>
 
-                @if($products->isEmpty())
-                <div class="text-center py-5">
-                    <i class="bi bi-search" style="font-size:3rem;color:#e9ecef;display:block;"></i>
-                    <h5 class="mt-3 text-muted">No products found</h5>
-                    <a href="{{ route('shop') }}" class="btn btn-primary mt-2">Browse All</a>
-                </div>
-                @else
-                <div class="row g-3">
-                    @foreach($products as $product)
-                        @include('partials.product-card', ['product' => $product])
-                    @endforeach
-                </div>
-                <div class="mt-4 d-flex justify-content-center">{{ $products->links() }}</div>
-                @endif
             </div>
         </div>
+    </section>
+
+    {{-- Mobile Filter Offcanvas Drawer (Native App Experience) --}}
+    <div class="offcanvas offcanvas-bottom mobile-filter-offcanvas d-lg-none" tabindex="-1" id="mobileFilterDrawer" aria-labelledby="mobileFilterDrawerLabel">
+        <div class="offcanvas-header border-bottom py-3 px-4">
+            <h5 class="offcanvas-title filter-header-title m-0" id="mobileFilterDrawerLabel">
+                <i class="fa-solid fa-sliders me-2 text-success"></i> Filter & Refine
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body p-4">
+            <form method="GET" id="mobile-filter-form" action="{{ route('shop') }}">
+                
+                {{-- Health Concerns --}}
+                <div class="mb-4">
+                    <h6 class="filter-section-title">Health Concerns</h6>
+                    <div class="filter-concern-scroll d-flex flex-column">
+                        <a href="{{ route('shop') }}" class="filter-concern-link active">
+                            <span><i class="fa-solid fa-chevron-right font-10 me-2 text-success"></i> All Products</span>
+                        </a>
+                        @foreach($categories as $cat)
+                            <a href="{{ route('shop.category', $cat->slug) }}" class="filter-concern-link">
+                                <span>
+                                    <i class="fa-solid fa-chevron-right font-10 me-2 text-muted"></i> 
+                                    {{ $cat->name }}
+                                </span>
+                                @if(isset($cat->products_count))
+                                    <span class="filter-count-badge">{{ $cat->products_count }}</span>
+                                @endif
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+
+                <hr class="my-3 opacity-25" style="border-color: #B8DFC7;">
+
+                {{-- Price Range (&#8377;) --}}
+                <div class="mb-4">
+                    <h6 class="filter-section-title">Price Range (&#8377;)</h6>
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="filter-price-group">
+                            <span class="filter-currency-addon">&#8377;</span>
+                            <input type="number" name="min_price" class="filter-price-input" placeholder="Min" value="{{ request('min_price') }}">
+                        </div>
+                        <span class="text-muted fw-bold font-12">&mdash;</span>
+                        <div class="filter-price-group">
+                            <span class="filter-currency-addon">&#8377;</span>
+                            <input type="number" name="max_price" class="filter-price-input" placeholder="Max" value="{{ request('max_price') }}">
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-3 opacity-25" style="border-color: #B8DFC7;">
+
+                {{-- Availability --}}
+                <div class="mb-4">
+                    <h6 class="filter-section-title">Availability</h6>
+                    <label class="filter-check-item">
+                        <input class="filter-check-input" type="checkbox" name="in_stock" value="1" {{ request('in_stock') ? 'checked' : '' }}>
+                        <span class="filter-check-label">In Stock Only</span>
+                    </label>
+                    <label class="filter-check-item">
+                        <input class="filter-check-input" type="checkbox" name="on_sale" value="1" {{ request('on_sale') ? 'checked' : '' }}>
+                        <span class="filter-check-label">Discounted / On Sale</span>
+                    </label>
+                </div>
+
+                {{-- Hidden sort field so sort doesn't reset when submitting filters --}}
+                <input type="hidden" name="sort" value="{{ request('sort', 'latest') }}">
+            </form>
+        </div>
+        <div class="mobile-filter-bottom-bar d-flex align-items-center gap-2">
+            <a href="{{ route('shop') }}" class="btn btn-outline-secondary flex-grow-1 py-2 font-14 fw-bold rounded-3">
+                Reset All
+            </a>
+            <button type="submit" form="mobile-filter-form" class="btn text-white flex-grow-1 py-2 font-14 fw-bold rounded-3 shadow-sm" style="background: #087A45; border: 1px solid #064E3B;">
+                Apply Filters
+            </button>
+        </div>
     </div>
-</section>
+
 @endsection

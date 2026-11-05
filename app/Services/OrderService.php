@@ -47,6 +47,7 @@ class OrderService
                 'discount_amount'       => $totals['discount'],
                 'total'                 => $totals['total'],
                 'coupon_code'           => $couponCode,
+                'status'                => 'confirmed',
                 'payment_method'        => $checkoutData['payment_method'],
                 'payment_status'        => $checkoutData['payment_method'] === 'cod' ? 'pending' : 'pending',
                 'notes'                 => $checkoutData['notes'] ?? null,

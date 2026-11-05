@@ -140,25 +140,52 @@
             {{-- Category --}}
             <div class="form-card mb-4">
                 <h6 class="fw-700 mb-3 pb-2 border-bottom">Category</h6>
+
+                @php
+                    $selectedCategoryIds = old('category_ids', isset($product) ? $product->categories->pluck('id')->toArray() : []);
+                    $selectedSubcategoryIds = old('subcategory_ids', isset($product) ? $product->subcategories->pluck('id')->toArray() : []);
+                @endphp
+
                 <div class="mb-3">
-                    <label class="form-label">Category <span class="text-danger">*</span></label>
-                    <select name="category_id" id="category-select" class="form-select" required>
-                        <option value="">Select Category</option>
-                        @foreach($categories as $cat)
-                        <option value="{{ $cat->id }}" {{ old('category_id', $product->category_id ?? '') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
-                        @endforeach
-                    </select>
+                    <label class="form-label">Categories <span class="text-danger">*</span></label>
+                    <div class="border rounded p-2 @error('category_ids') is-invalid @enderror" style="max-height:210px;overflow-y:auto;">
+                        @forelse($categories as $cat)
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="category_ids[]"
+                                   value="{{ $cat->id }}" id="cat-{{ $cat->id }}"
+                                   {{ in_array($cat->id, $selectedCategoryIds) ? 'checked' : '' }}>
+                            <label class="form-check-label" for="cat-{{ $cat->id }}">{{ $cat->name }}</label>
+                        </div>
+                        @empty
+                        <span class="text-muted">No categories found.</span>
+                        @endforelse
+                    </div>
+                    @error('category_ids') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                    <small class="text-muted">Select one or more categories this product belongs to.</small>
                 </div>
+
                 <div class="mb-3">
-                    <label class="form-label">Subcategory</label>
-                    <select name="subcategory_id" id="subcategory-select" class="form-select">
-                        <option value="">Select Subcategory</option>
-                        @isset($product)
-                        @foreach($product->category?->subcategories ?? [] as $sub)
-                        <option value="{{ $sub->id }}" {{ $product->subcategory_id == $sub->id ? 'selected' : '' }}>{{ $sub->name }}</option>
-                        @endforeach
-                        @endisset
-                    </select>
+                    <label class="form-label">Subcategories</label>
+                    <div class="border rounded p-2" style="max-height:260px;overflow-y:auto;">
+                        @forelse($categories as $cat)
+                            @if($cat->subcategories->count())
+                            <div class="mb-2">
+                                <div class="text-uppercase fw-700" style="font-size:.7rem;letter-spacing:.03em;color:#9aa0a6;">{{ $cat->name }}</div>
+                                @foreach($cat->subcategories as $sub)
+                                <div class="form-check ms-2">
+                                    <input class="form-check-input" type="checkbox" name="subcategory_ids[]"
+                                           value="{{ $sub->id }}" id="sub-{{ $sub->id }}"
+                                           {{ in_array($sub->id, $selectedSubcategoryIds) ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="sub-{{ $sub->id }}">{{ $sub->name }}</label>
+                                </div>
+                                @endforeach
+                            </div>
+                            @endif
+                        @empty
+                        <span class="text-muted">No subcategories found.</span>
+                        @endforelse
+                    </div>
+                    <small class="text-muted">Select any subcategories that apply, from any category.</small>
                 </div>
             </div>
 
@@ -213,19 +240,6 @@ $('#product-name').on('input', function() {
         const slug = $(this).val().toLowerCase().replace(/[^a-z0-9\s-]/g,'').trim().replace(/\s+/g,'-');
         $('#product-slug').val(slug);
     }
-});
-
-// Load subcategories on category change
-$('#category-select').on('change', function() {
-    const catId = $(this).val();
-    const $sub = $('#subcategory-select');
-    $sub.html('<option value="">Loading...</option>');
-    if (!catId) { $sub.html('<option value="">Select Subcategory</option>'); return; }
-    $.get('{{ url("admin/categories") }}/' + catId + '/subcategories', function(data) {
-        let html = '<option value="">Select Subcategory</option>';
-        data.forEach(s => html += `<option value="${s.id}">${s.name}</option>`);
-        $sub.html(html);
-    });
 });
 
 // Delete gallery image

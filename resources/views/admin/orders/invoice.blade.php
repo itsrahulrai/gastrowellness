@@ -1,3 +1,21 @@
+@php
+    $logoDataUri = null;
+    $siteLogo = setting('site_logo');
+    $logoPath = null;
+    if ($siteLogo && file_exists(public_path('storage/' . $siteLogo))) {
+        $logoPath = public_path('storage/' . $siteLogo);
+    } elseif ($siteLogo && file_exists(storage_path('app/public/' . $siteLogo))) {
+        $logoPath = storage_path('app/public/' . $siteLogo);
+    } elseif (file_exists(public_path('template/media/logo.png'))) {
+        $logoPath = public_path('template/media/logo.png');
+    }
+
+    if ($logoPath && file_exists($logoPath)) {
+        $ext = strtolower(pathinfo($logoPath, PATHINFO_EXTENSION));
+        $mime = $ext === 'png' ? 'image/png' : ($ext === 'jpg' || $ext === 'jpeg' ? 'image/jpeg' : 'image/' . $ext);
+        $logoDataUri = 'data:' . $mime . ';base64,' . base64_encode(file_get_contents($logoPath));
+    }
+@endphp
 <!DOCTYPE html>
 <html>
 <head>
@@ -23,12 +41,20 @@
 <div class="header">
     <table>
         <tr>
-            <td width="60%">
-                <div class="company-name">Gastro Wellness</div>
-                <div style="color:#6c757d;margin-top:4px;">{{ setting('site_address', 'Your Business Address') }}</div>
-                <div>📞 {{ setting('site_phone') }} | ✉ {{ setting('site_email') }}</div>
+            <td width="60%" style="vertical-align:top;">
+                @if($logoDataUri)
+                    <img src="{{ $logoDataUri }}" alt="{{ setting('site_name', 'Gastro Wellness') }}" style="max-height: 55px; max-width: 230px; object-fit: contain; margin-bottom: 8px; display: block;">
+                @else
+                    <div class="company-name">{{ setting('site_name', 'Gastro Wellness') }}</div>
+                @endif
+                <div style="color:#6c757d;margin-top:3px;font-size:11px;line-height:1.4;">{{ setting('site_address', 'Your Business Address') }}</div>
+                <div style="color:#4b5563;font-size:11px;margin-top:4px;">
+                    @if(setting('site_phone'))<span><strong>Phone:</strong> {{ setting('site_phone') }}</span>@endif
+                    @if(setting('site_phone') && setting('site_email')) &nbsp;|&nbsp; @endif
+                    @if(setting('site_email'))<span><strong>Email:</strong> {{ setting('site_email') }}</span>@endif
+                </div>
             </td>
-            <td width="40%" style="text-align:right;">
+            <td width="40%" style="text-align:right;vertical-align:top;">
                 <div class="invoice-title">TAX INVOICE</div>
                 <div style="margin-top:8px;">
                     <strong>#{{ $order->order_number }}</strong><br>
@@ -49,7 +75,7 @@
                 {{ $order->shipping_address_line1 }}<br>
                 @if($order->shipping_address_line2){{ $order->shipping_address_line2 }}<br>@endif
                 {{ $order->shipping_city }}, {{ $order->shipping_state }} {{ $order->shipping_pincode }}<br>
-                📞 {{ $order->shipping_phone }}
+                <strong>Phone:</strong> {{ $order->shipping_phone }}
             </div>
         </td>
         <td width="50%">
@@ -99,7 +125,16 @@
     <tr><td>Discount {{ $order->coupon_code ? '(' . $order->coupon_code . ')' : '' }}</td>
         <td style="text-align:right;color:green;">-₹{{ number_format($order->discount_amount, 2) }}</td></tr>
     @endif
-    <tr><td>Shipping</td><td style="text-align:right;">₹{{ number_format($order->shipping_charge, 2) }}</td></tr>
+    <tr>
+        <td>Shipping Charge</td>
+        <td style="text-align:right;">
+            @if($order->shipping_charge > 0)
+                ₹{{ number_format($order->shipping_charge, 2) }}
+            @else
+                <span style="color:#059669;font-weight:bold;">FREE</span>
+            @endif
+        </td>
+    </tr>
     @if($order->tax_amount > 0)
     <tr><td>Tax</td><td style="text-align:right;">₹{{ number_format($order->tax_amount, 2) }}</td></tr>
     @endif

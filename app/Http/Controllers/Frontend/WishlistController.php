@@ -33,8 +33,28 @@ class WishlistController extends Controller
         }
 
         if ($request->ajax()) {
-            return response()->json(['success' => true, 'inWishlist' => $inWishlist, 'message' => $message]);
+            return response()->json([
+                'success'    => true,
+                'inWishlist' => $inWishlist,
+                'message'    => $message,
+                'count'      => Wishlist::where('user_id', Auth::id())->count()
+            ]);
         }
         return back()->with('success', $message);
+    }
+
+    public function clear(Request $request)
+    {
+        Wishlist::where('user_id', Auth::id())->delete();
+
+        if ($request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'count'   => 0,
+                'message' => 'Wishlist cleared successfully.'
+            ]);
+        }
+
+        return redirect()->route('wishlist.index')->with('success', 'Wishlist cleared successfully.');
     }
 }

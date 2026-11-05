@@ -16,7 +16,7 @@ class ShopController extends Controller
 
         $this->applyFilters($query, $request);
 
-        $products   = $query->paginate(16)->withQueryString();
+        $products   = $query->paginate(9)->withQueryString();
         $categories = Category::active()->withCount(['products' => fn($q) => $q->active()])->get();
 
         return view('frontend.products.listing', compact('products', 'categories'));
@@ -25,11 +25,13 @@ class ShopController extends Controller
     public function category(Request $request, $categorySlug)
     {
         $category = Category::where('slug', $categorySlug)->firstOrFail();
-        $query    = Product::active()->where('category_id', $category->id)->with(['category', 'images']);
+        $query    = Product::active()
+            ->whereHas('categories', fn($q) => $q->where('categories.id', $category->id))
+            ->with(['category', 'images']);
 
         $this->applyFilters($query, $request);
 
-        $products      = $query->paginate(16)->withQueryString();
+        $products      = $query->paginate(9)->withQueryString();
         $subcategories = $category->subcategories;
         $categories = Category::active()->withCount(['products' => fn($q) => $q->active()])->get();
 
@@ -44,12 +46,12 @@ class ShopController extends Controller
             ->where('category_id', $category->id)->firstOrFail();
 
         $query = Product::active()
-            ->where('subcategory_id', $subcategory->id)
+            ->whereHas('subcategories', fn($q) => $q->where('subcategories.id', $subcategory->id))
             ->with(['category', 'images']);
 
         $this->applyFilters($query, $request);
 
-        $products = $query->paginate(16)->withQueryString();
+        $products = $query->paginate(9)->withQueryString();
         $categories = Category::active()->withCount(['products' => fn($q) => $q->active()])->get();
 
         return view('frontend.products.subcategory', compact('products', 'category', 'subcategory','categories'));
@@ -58,7 +60,7 @@ class ShopController extends Controller
     public function show(string $slug)
     {
         $product = Product::active()
-            ->with(['category', 'subcategory', 'images', 'variants', 'reviews.user'])
+            ->with(['category', 'subcategory', 'categories', 'subcategories', 'images', 'variants', 'reviews.user'])
             ->where('slug', $slug)
             ->firstOrFail();
 
@@ -71,8 +73,13 @@ class ShopController extends Controller
         array_unshift($recent, $product->id);
         session(['recently_viewed' => array_slice($recent, 0, 10)]);
 
+        $relatedCategoryIds = $product->categories->pluck('id')
+            ->push($product->category_id)
+            ->filter()
+            ->unique();
+
         $related = Product::active()
-            ->where('category_id', $product->category_id)
+            ->whereHas('categories', fn($q) => $q->whereIn('categories.id', $relatedCategoryIds))
             ->where('id', '!=', $product->id)
             ->with('images')
             ->take(8)->get();

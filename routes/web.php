@@ -61,6 +61,7 @@ Route::get('/product/{slug}', [ShopController::class, 'show'])->name('product.sh
 // Cart
 Route::prefix('cart')->name('cart.')->group(function () {
     Route::get('/', [CartController::class, 'index'])->name('index');
+    Route::get('/drawer', [CartController::class, 'drawer'])->name('drawer');
     Route::post('/add', [CartController::class, 'add'])->name('add');
     Route::patch('/{cartId}', [CartController::class, 'update'])->name('update');
     Route::delete('/{cartId}', [CartController::class, 'remove'])->name('remove');
@@ -72,6 +73,7 @@ Route::prefix('cart')->name('cart.')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
     Route::post('/wishlist/toggle', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
+    Route::match(['post', 'delete'], '/wishlist/clear', [WishlistController::class, 'clear'])->name('wishlist.clear');
     Route::post('/products/{product}/review',[FrontendReviewController::class, 'store'])->name('reviews.store');
 });
 
@@ -83,6 +85,9 @@ Route::middleware('auth')->prefix('checkout')->name('checkout.')->group(function
     Route::get('/success/{orderNumber}', [CheckoutController::class, 'success'])->name('success');
     Route::get('/failure', [CheckoutController::class, 'failure'])->name('failure');
 });
+
+// Razorpay Webhook (Public endpoint, CSRF exempt)
+Route::post('/razorpay/webhook', [\App\Http\Controllers\Frontend\RazorpayWebhookController::class, 'handle'])->name('razorpay.webhook');
 
 // Customer Dashboard
 Route::middleware('auth')->prefix('account')->name('account.')->group(function () {
@@ -99,6 +104,10 @@ Route::middleware('auth')->prefix('account')->name('account.')->group(function (
     Route::post('/addresses', [CustomerDashboardController::class, 'storeAddress'])->name('addresses.store');
     Route::delete('/addresses/{address}', [CustomerDashboardController::class, 'deleteAddress'])->name('addresses.destroy');
 });
+
+// Track Order
+Route::get('/track-order', [\App\Http\Controllers\Frontend\TrackOrderController::class, 'index'])->name('order.track');
+Route::post('/track-order', [\App\Http\Controllers\Frontend\TrackOrderController::class, 'track'])->name('order.track.search');
 
 // Blog
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');

@@ -1,540 +1,394 @@
 @extends('layouts.app')
-@section('title', 'Contact Us')
+
+@section('title', 'Contact Us - GastroWellness')
+
 @push('styles')
-    <style>
-     /*================================================
-BRANCH SECTION
-================================================*/
-
-.branch-section{
-    background: var(--kkt-bg);
-    position: relative;
-}
-
-.section-badge{
-    display:inline-block;
-    color:var(--kkt-secondary);
-    font-size:13px;
-    font-weight:700;
-    letter-spacing:3px;
-    text-transform:uppercase;
-    margin-bottom:12px;
-}
-
-.section-title{
-    font-size:42px;
-    font-weight:800;
-    color:var(--kkt-dark);
-    margin-bottom:15px;
-}
-
-.section-desc{
-    max-width:650px;
-    margin:auto;
-    color:var(--kkt-muted);
-    font-size:16px;
-}
-
-
-/*================================================
-CARD
-================================================*/
-
-.branch-card{
-    background:#fff;
-    border:1px solid var(--kkt-border);
-    border-radius:22px;
-    padding:25px;
-    height:100%;
-    position:relative;
-    overflow:hidden;
-    box-shadow:
-        0 10px 30px rgba(181,23,54,.04),
-        0 15px 40px rgba(217,90,11,.06);
-    transition:.4s ease;
-}
-
-.branch-card:hover{
-    transform:translateY(-8px);
-}
-
-.branch-card::before{
-    content:"";
-    position:absolute;
-    top:0;
-    left:0;
-    width:100%;
-    height:4px;
-    background:var(--kkt-gradient);
-}
-
-
-/*================================================
-ICON
-================================================*/
-
-.branch-icon{
-    width:55px;
-    height:55px;
-    border-radius:16px;
-    background:var(--kkt-gradient);
-    color:#fff;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:20px;
-    margin-bottom:18px;
-}
-
-
-/*================================================
-TITLE
-================================================*/
-
-.branch-card h4{
-    font-size:25px;
-    font-weight:700;
-    color:var(--kkt-dark);
-    margin-bottom:12px;
-}
-
-
-/*================================================
-PHONE
-================================================*/
-
-.branch-phone{
-    font-size:15px;
-    font-weight:600;
-    color:var(--kkt-primary);
-    margin-bottom:15px;
-}
-
-.branch-phone i{
-    margin-right:7px;
-}
-
-
-/*================================================
-ADDRESS
-================================================*/
-
-.branch-address{
-    color:var(--kkt-text);
-    font-size:14px;
-    line-height:1.8;
-    margin-bottom:18px;
-}
-
-
-/*================================================
-BUSINESS HOURS BOX
-================================================*/
-
-.branch-time{
-    background:var(--kkt-light);
-    border:1px solid var(--kkt-border);
-    border-radius:16px;
-    padding:16px;
-}
-
-.branch-time h6{
-    font-size:15px;
-    font-weight:700;
-    color:var(--kkt-dark);
-    margin-bottom:10px;
-}
-
-.branch-time span{
-    display:block;
-    font-size:14px;
-    color:var(--kkt-text);
-    line-height:1.7;
-}
-
-
-/*================================================
-BUTTONS
-================================================*/
-
-.branch-btns{
-    display:flex;
-    gap:10px;
-    margin-top:18px;
-}
-
-.branch-btn{
-    flex:1;
-    height:42px;
-    border-radius:12px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    text-decoration:none;
-    font-size:14px;
-    font-weight:600;
-    transition:.3s;
-}
-
-.branch-call{
-    background:var(--kkt-gradient);
-    color:#fff;
-}
-
-.branch-map{
-    background:var(--kkt-light);
-    color:var(--kkt-primary);
-    border:1px solid var(--kkt-border);
-}
-
-.branch-btn:hover{
-    transform:translateY(-3px);
-}
-
-
-/*================================================
-RESPONSIVE
-================================================*/
-
-@media(max-width:991px){
-
-    .section-title{
-        font-size:34px;
+<style>
+    .contact-page-wrapper {
+        background-color: #F8FAF9;
     }
-
-    .branch-card{
-        padding:22px;
+    .contact-card-box {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 34px 30px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
     }
-
-    .branch-card h4{
-        font-size:22px;
+    @media (max-width: 768px) {
+        .contact-card-box {
+            padding: 22px 18px;
+        }
     }
-
-}
-
-@media(max-width:767px){
-
-    .section-title{
-        font-size:28px;
+    .contact-info-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #F1F5F9;
     }
-
-    .section-desc{
-        font-size:14px;
+    .contact-info-row:last-child {
+        padding-bottom: 0;
+        border-bottom: none;
     }
-
-    .branch-card{
-        padding:20px;
+    .contact-info-icon-wrap {
+        width: 42px;
+        height: 42px;
+        border-radius: 8px;
+        background: #EFF8F1;
+        color: #087A45;
+        border: 1px solid #D1E7DD;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        flex-shrink: 0;
     }
-
-    .branch-btns{
-        flex-direction:column;
+    .contact-form-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #1E293B;
+        margin-bottom: 6px;
+        display: block;
     }
-
-    .branch-btn{
-        width:100%;
+    .contact-field-control {
+        width: 100%;
+        border: 1.5px solid #E2E8F0;
+        border-radius: 8px;
+        padding: 9px 13px;
+        font-size: 14px;
+        color: #0F172A;
+        background-color: #FFFFFF;
+        transition: all 0.15s ease;
     }
-
-}
-    </style>
+    .contact-field-control:focus {
+        border-color: #087A45;
+        box-shadow: 0 0 0 3px rgba(8, 122, 69, 0.12);
+        outline: none;
+        background-color: #FFFFFF;
+    }
+    .contact-field-control::placeholder {
+        color: #64748B;
+    }
+    .contact-page-wrapper .text-muted,
+    .contact-card-box .text-muted,
+    .branch-box-card .text-muted,
+    .contact-banner-desc {
+        color: #374151 !important;
+    }
+    .contact-btn-submit {
+        background: #087A45;
+        color: #FFFFFF;
+        font-weight: 600;
+        font-size: 14px;
+        padding: 11px 26px;
+        border-radius: 10px;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+    }
+    .contact-btn-submit:hover {
+        background: #064E3B;
+        color: #FFFFFF;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(8, 122, 69, 0.2);
+    }
+    .contact-social-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        background: #F1F5F9;
+        color: #475569;
+        border: 1px solid #E2E8F0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        text-decoration: none;
+        transition: all 0.15s ease;
+    }
+    .contact-social-btn:hover {
+        background: #087A45;
+        color: #FFFFFF;
+        border-color: #087A45;
+    }
+    .branch-box-card {
+        background: #EFF8F1;
+        border: 1.5px solid #B8DFC7;
+        border-radius: 14px;
+        padding: 22px 20px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        transition: all 0.25s ease;
+        box-shadow: 0 2px 10px rgba(6, 78, 59, 0.04);
+    }
+    .branch-box-card:hover {
+        background: #E6F4EB;
+        border-color: #087A45;
+        box-shadow: 0 8px 24px rgba(6, 78, 59, 0.1);
+        transform: translateY(-3px);
+    }
+    .branch-hours-tag {
+        background: #FFFFFF;
+        border: 1px solid #B8DFC7;
+        border-radius: 8px;
+        padding: 7px 12px;
+        font-size: 12px;
+        color: #064E3B;
+        font-weight: 500;
+        margin-top: auto;
+    }
+</style>
 @endpush
+
 @section('content')
-    {{-- Breadcrumb --}}
-    <div class="breadcrumb-kkt">
+
+    {{-- Title Banner --}}
+    <section class="py-4 border-bottom bg-white">
         <div class="container">
-            <nav>
-                <ol class="breadcrumb mb-0">
-                    <li class="breadcrumb-item">
-                        <a href="{{ route('home') }}">
-                            <i class="bi bi-house-door-fill me-1"></i>
-                            Home
-                        </a>
-                    </li>
-                    <li class="breadcrumb-item active">
-                        Contact
-                    </li>
-                </ol>
-            </nav>
-        </div>
-    </div>
-    {{-- Contact Section --}}
-    <section class="contact-section">
-        <div class="container">
-            <div class="row align-items-center g-5">
-                {{-- Left Info --}}
-                <div class="col-lg-5">
-                    <span class="contact-badge">
-                        Get In Touch
-                    </span>
-                    <h2 class="contact-title">
-                        Get In
-                     <span>Touch With Us</span>
-                    </h2>
-                    <p class="contact-desc">
-                        Have questions or need assistance? Our team is here to help.
-                    </p>
-                    {{-- Contact Info --}}
-                    <div class="contact-info-wrapper">
-                        {{-- Phone --}}
-                        <div class="contact-info-box">
-                            <div class="contact-icon">
-                                <i class="bi bi-telephone-fill"></i>
-                            </div>
-                            <div>
-                                <h6>Phone Number</h6>
-                                <p>{{ setting('site_phone') }}</p>
-                            </div>
-                        </div>
-                        {{-- Email --}}
-                        <div class="contact-info-box">
-                            <div class="contact-icon">
-                                <i class="bi bi-envelope-fill"></i>
-                            </div>
-                            <div>
-                                <h6>Email Address</h6>
-                                <p>{{ setting('site_email') }}</p>
-                            </div>
-                        </div>
-                        {{-- Address --}}
-                        <div class="contact-info-box">
-                            <div class="contact-icon">
-                                <i class="bi bi-geo-alt-fill"></i>
-                            </div>
-                            <div>
-                                <h6>Office Address</h6>
-                                <p>{{ setting('site_address') }}</p>
-                            </div>
-                        </div>
-                    </div>
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h2 class="fw-bold mb-1 text-dark" style="font-size: 24px; letter-spacing: -0.3px;">Contact Us</h2>
+                    <p class="font-14 mb-0" style="color: #374151;">Get in touch with our team for consultations, queries, and support.</p>
                 </div>
-                {{-- Contact Form --}}
-                <div class="col-lg-7">
-                    <div class="contact-card">
-                        <div class="contact-card-header">
-                            <h3>
-                                Send Us a Message
-                            </h3>
-                            <p>
-                                Fill out the form and we’ll contact you shortly.
-                            </p>
-                        </div>
-                        {{-- Success --}}
-                        @if (session('success'))
-                            <div class="alert alert-success border-0 rounded-4 py-3">
-                                {{ session('success') }}
-                            </div>
-                        @endif
-                        {{-- Form --}}
-                        <form method="POST" action="{{ route('contact.submit') }}">
-                            @csrf
-                            <div class="row g-4">
-                                {{-- Name --}}
-                                <div class="col-md-6">
-                                    <label class="contact-label">
-                                        Full Name
-                                    </label>
-                                    <input type="text" name="name" class="form-control contact-input"
-                                        placeholder="Enter your name" required>
-                                </div>
-                                {{-- Email --}}
-                                <div class="col-md-6">
-                                    <label class="contact-label">
-                                        Email Address
-                                    </label>
-                                    <input type="email" name="email" class="form-control contact-input"
-                                        placeholder="Enter your email" required>
-                                </div>
-                                {{-- Phone --}}
-                                <div class="col-md-6">
-                                    <label class="contact-label">
-                                        Phone Number
-                                    </label>
-                                    <input type="tel" name="phone" class="form-control contact-input"
-                                        placeholder="+91 XXXXX XXXXX">
-                                </div>
-                                {{-- Subject --}}
-                                <div class="col-md-6">
-                                    <label class="contact-label">
-                                        Subject
-                                    </label>
-                                    <input type="text" name="subject" class="form-control contact-input"
-                                        placeholder="Enter subject">
-                                </div>
-                                {{-- Message --}}
-                                <div class="col-12">
-                                    <label class="contact-label">
-                                        Your Message
-                                    </label>
-                                    <textarea name="message" rows="5" class="form-control contact-textarea" placeholder="Write your message..."
-                                        required></textarea>
-                                </div>
-                            </div>
-                            {{-- Button --}}
-                            <button type="submit" class="contact-btn">
-                                Send Message
-                                <i class="bi bi-arrow-right ms-2"></i>
-                            </button>
-                        </form>
-                    </div>
+                <div class="col-md-6 text-md-end mt-2 mt-md-0">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0 justify-content-md-end font-13">
+                            <li class="breadcrumb-item">
+                                <a href="{{ route('home') }}" class="text-decoration-none" style="color: #475569;">Home</a>
+                            </li>
+                            <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page">
+                                Contact Us
+                            </li>
+                        </ol>
+                    </nav>
                 </div>
-            </div>
-        </div>
-    </section>  
-
-    {{-- Branch Locations --}}
-    <section class="branch-section py-5">
-        <div class="container">
-            <div class="text-center mb-5">
-                <span class="section-badge">OUR CENTRES</span>
-                <h2 class="section-title">Our Centre & Timings</h2>
-                <p class="section-desc">
-                    Visit any of our locations. We are available by appointment.
-                </p>
-            </div>
-
-            <div class="row g-4">
-
-                {{-- Branch --}}
-                <div class="col-lg-3 col-md-6">
-                    <div class="branch-card">
-                        <div class="branch-icon">
-                            <i class="bi bi-geo-alt-fill"></i>
-                        </div>
-
-                        <h4>Paschim Vihar</h4>
-
-                        <p class="branch-phone">
-                            <i class="bi bi-telephone-fill"></i>
-                            +91-9212395788
-                        </p>
-
-                        <p class="branch-address">
-                            A-8 Shubham Enclave, Opp. Radisson Blu Hotel,
-                            Outer Ring Road, Paschim Vihar, Delhi 110063
-                        </p>
-
-                        <div class="branch-time">
-                            <h6>Business Hours</h6>
-                            <span>Mon - Sun : 11:00 AM - 8:00 PM</span>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Branch --}}
-                <div class="col-lg-3 col-md-6">
-                    <div class="branch-card">
-                        <div class="branch-icon">
-                            <i class="bi bi-geo-alt-fill"></i>
-                        </div>
-
-                        <h4>Rohini</h4>
-
-                        <p class="branch-phone">
-                            <i class="bi bi-telephone-fill"></i>
-                            +91-9870365644
-                        </p>
-
-                        <p class="branch-address">
-                            AI/30, 1st Floor, Sec-15, Near Junior Sachdeva Public School,
-                            Rohini West Metro Station, Delhi
-                        </p>
-
-                        <div class="branch-time">
-                            <h6>Business Hours</h6>
-                            <span>Mon - Sun : 10:00 AM - 8:00 PM</span>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Branch --}}
-                <div class="col-lg-3 col-md-6">
-                    <div class="branch-card">
-                        <div class="branch-icon">
-                            <i class="bi bi-geo-alt-fill"></i>
-                        </div>
-
-                        <h4>Indirapuram</h4>
-
-                        <p class="branch-phone">
-                            <i class="bi bi-telephone-fill"></i>
-                            +91-9910881571
-                        </p>
-
-                        <p class="branch-address">
-                            A-203, Rajhans Plaza, Opp. Aditya Mall,
-                            Indirapuram, Ghaziabad - 201014
-                        </p>
-
-                        <div class="branch-time">
-                            <h6>Business Hours</h6>
-                            <span>Sat : 7:00 PM - 8:30 PM</span>
-                        </div>
-                    </div>
-                </div>
-
-                 {{-- Branch --}}
-                <div class="col-xl-3 col-lg-4 col-md-6">
-                    <div class="branch-card">
-                        <div class="branch-icon">
-                            <i class="bi bi-geo-alt-fill"></i>
-                        </div>
-
-                        <h4>Tilak Nagar</h4>
-
-                        <p class="branch-phone">
-                            <i class="bi bi-telephone-fill"></i>
-                            +91-7042452308
-                        </p>
-
-                        <p class="branch-address">
-                            B-14, F/F, WZ-6/7, Ganesh Nagar,
-                            Tilak Nagar, Delhi 110018
-                        </p>
-
-                        <div class="branch-time">
-                            <h6>Business Hours</h6>
-                            <span>Monday To Sunday : 8:00 AM - 8:00 PM</span>
-                        </div>
-                    </div>
-                </div>
-
-                 {{-- Branch --}}
-                <div class="col-xl-3 col-lg-4 col-md-6">
-                    <div class="branch-card">
-                        <div class="branch-icon">
-                            <i class="bi bi-geo-alt-fill"></i>
-                        </div>
-
-                        <h4>Dwarka</h4>
-
-                        <p class="branch-phone">
-                            <i class="bi bi-telephone-fill"></i>
-                            +91-7303909004
-                        </p>
-
-                        <p class="branch-address">
-                            F C, Pathak Shop, AT D-418 G/F,
-                            Sector-7, Harijan Basti Palam,
-                            Dwarka, Delhi 110077
-                        </p>
-
-                        <div class="branch-time">
-                            <h6>Business Hours</h6>
-                            <span>Monday To Sunday : 8:00 AM - 8:00 PM</span>
-                        </div>
-                    </div>
-                </div>
-
             </div>
         </div>
     </section>
 
+    {{-- Contact Info & Message Form --}}
+    <section class="py-5 contact-page-wrapper">
+        <div class="container">
+            <div class="row g-4 align-items-stretch">
+                
+                {{-- Left: Contact Details --}}
+                <div class="col-lg-5">
+                    <div class="contact-card-box h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <h4 class="fw-bold text-dark mb-2" style="font-size: 20px;">Get In Touch</h4>
+                            <p class="text-muted font-14 mb-4" style="line-height: 1.6;">
+                                Whether you need guidance regarding your remedies or wish to consult our gastro specialists, our team is here to assist you.
+                            </p>
 
-    {{-- Google Map --}}
-{{-- <section class="contact-map-section">
-    <div class="map-card">
-       <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d6996.250880244178!2d77.1368778!3d28.7456715!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390d0132cd377003%3A0xf91f52fafdf12841!2sSANNI%20CAD%20CAM%20PVT%20LTD!5e0!3m2!1sen!2sin!4v1780737977712!5m2!1sen!2sin" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-    </div>
-</section>
- --}}
+                            <div class="d-flex flex-column gap-3">
+                                {{-- Phone --}}
+                                @if(setting('site_phone'))
+                                <div class="contact-info-row">
+                                    <div class="contact-info-icon-wrap">
+                                        <i class="fa-solid fa-phone"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-muted font-12 fw-semibold text-uppercase" style="letter-spacing: 0.4px;">Phone Consultation</div>
+                                        <a href="tel:{{ setting('site_phone') }}" class="fw-bold font-15 text-decoration-none d-inline-block mt-1" style="color: #087A45;">
+                                            {{ setting('site_phone') }}
+                                        </a>
+                                        <div class="text-muted font-12 mt-1">Mon - Sun (9:00 AM - 8:00 PM)</div>
+                                    </div>
+                                </div>
+                                @endif
+
+                                {{-- Email --}}
+                                @if(setting('site_email'))
+                                <div class="contact-info-row">
+                                    <div class="contact-info-icon-wrap">
+                                        <i class="fa-solid fa-envelope"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-muted font-12 fw-semibold text-uppercase" style="letter-spacing: 0.4px;">Email Support</div>
+                                        <a href="mailto:{{ setting('site_email') }}" class="fw-bold font-14 text-decoration-none d-inline-block mt-1" style="color: #087A45;">
+                                            {{ setting('site_email') }}
+                                        </a>
+                                        <div class="text-muted font-12 mt-1">Expect a reply within 24 hours</div>
+                                    </div>
+                                </div>
+                                @endif
+
+                                {{-- Clinic Address --}}
+                                <div class="contact-info-row">
+                                    <div class="contact-info-icon-wrap">
+                                        <i class="fa-solid fa-location-dot"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-muted font-12 fw-semibold text-uppercase" style="letter-spacing: 0.4px;">Headquarters & Main Clinic</div>
+                                        <div class="text-dark font-14 mt-1" style="line-height: 1.5;">
+                                            {{ setting('site_address', 'A1/30, 1st Floor, Sector-15, Rohini, Near Alok Kunj, Bus Stand, Delhi - 110085.') }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- Social Channels --}}
+                        <div class="mt-4 pt-3 border-top">
+                            <div class="font-12 fw-semibold text-muted text-uppercase mb-2" style="letter-spacing: 0.4px;">Connect With Us</div>
+                            <div class="d-flex gap-2">
+                                <a href="https://www.facebook.com/CenterForPilesandFistula" target="_blank" class="contact-social-btn" title="Facebook">
+                                    <i class="fa-brands fa-facebook-f"></i>
+                                </a>
+                                <a href="https://www.instagram.com/cpf_centreforpiles" target="_blank" class="contact-social-btn" title="Instagram">
+                                    <i class="fa-brands fa-instagram"></i>
+                                </a>
+                                <a href="https://www.youtube.com/channel/UCohZYth9o6O_8UBeEagIhFA" target="_blank" class="contact-social-btn" title="YouTube">
+                                    <i class="fa-brands fa-youtube"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Right: Send Message Form --}}
+                <div class="col-lg-7">
+                    <div class="contact-card-box h-100">
+                        <h4 class="fw-bold text-dark mb-1" style="font-size: 20px;">Send Us a Message</h4>
+                        <p class="text-muted font-14 mb-4">Fill out your query and our clinical team will get back to you.</p>
+
+                        @if (session('success'))
+                            <div class="alert alert-success border-0 rounded-3 py-3 mb-4 font-14" style="background: #E8F8F0; color: #064E3B; border-left: 3px solid #087A45 !important;">
+                                <i class="fa-solid fa-circle-check me-2 text-success"></i> {{ session('success') }}
+                            </div>
+                        @endif
+
+                        @if ($errors->any())
+                            <div class="alert alert-danger border-0 rounded-3 py-3 mb-4" style="background: #FEE2E2; color: #991B1B;">
+                                <ul class="mb-0 font-13 ps-3">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
+                        <form method="POST" action="{{ route('contact.submit') }}">
+                            @csrf
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="contact-form-label">Your Name <span class="text-danger">*</span></label>
+                                    <input type="text" name="name" class="contact-field-control" placeholder="Full name" value="{{ old('name') }}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="contact-form-label">Email Address <span class="text-danger">*</span></label>
+                                    <input type="email" name="email" class="contact-field-control" placeholder="name@email.com" value="{{ old('email') }}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="contact-form-label">Phone Number</label>
+                                    <input type="tel" name="phone" class="contact-field-control" placeholder="+91 XXXXX XXXXX" value="{{ old('phone') }}" maxlength="15" inputmode="numeric">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="contact-form-label">Subject</label>
+                                    <input type="text" name="subject" class="contact-field-control" placeholder="E.g. Treatment Consultation / Order Query" value="{{ old('subject') }}">
+                                </div>
+                                <div class="col-12">
+                                    <label class="contact-form-label">Message <span class="text-danger">*</span></label>
+                                    <textarea name="message" rows="5" class="contact-field-control" placeholder="How can our clinical team help you?" required>{{ old('message') }}</textarea>
+                                </div>
+                                <div class="col-12 mt-3 pt-2">
+                                    <button type="submit" class="contact-btn-submit">
+                                        Send Message <i class="fa-solid fa-paper-plane ms-1 font-12"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+
+            {{-- Branch Locations --}}
+            <div class="mt-5 pt-3">
+                <div class="text-center mb-4">
+                    <h3 class="fw-bold text-dark mb-1" style="font-size: 22px;">Our Clinic Locations</h3>
+                    <p class="text-muted font-14 mb-0">Visit our Delhi-NCR centres for in-person doctor consultation.</p>
+                </div>
+
+                <div class="row g-3">
+                    {{-- Paschim Vihar --}}
+                    <div class="col-lg-3 col-md-6">
+                        <div class="branch-box-card">
+                            <h5 class="fw-bold mb-2 font-16" style="color: #064E3B;">Paschim Vihar</h5>
+                            <p class="font-14 mb-2">
+                                <a href="tel:+919212395788" class="text-decoration-none fw-bold" style="color: #087A45;">
+                                    <i class="fa-solid fa-phone me-1 font-12"></i> +91-9212395788
+                                </a>
+                            </p>
+                            <p class="font-13 mb-3" style="color: #374151; line-height: 1.6;">
+                                A-8 Shubham Enclave, Opp. Radisson Blu Hotel, Outer Ring Road, Paschim Vihar, Delhi 110063
+                            </p>
+                            <div class="branch-hours-tag">
+                                <strong style="color: #087A45;">Hours:</strong> Mon - Sun (11:00 AM - 8:00 PM)
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Rohini --}}
+                    <div class="col-lg-3 col-md-6">
+                        <div class="branch-box-card">
+                            <h5 class="fw-bold mb-2 font-16" style="color: #064E3B;">Rohini</h5>
+                            <p class="font-14 mb-2">
+                                <a href="tel:+919870365644" class="text-decoration-none fw-bold" style="color: #087A45;">
+                                    <i class="fa-solid fa-phone me-1 font-12"></i> +91-9870365644
+                                </a>
+                            </p>
+                            <p class="font-13 mb-3" style="color: #374151; line-height: 1.6;">
+                                A1/30, 1st Floor, Sec-15, Near Junior Sachdeva Public School, Rohini West Metro Station, Delhi 110085
+                            </p>
+                            <div class="branch-hours-tag">
+                                <strong style="color: #087A45;">Hours:</strong> Mon - Sun (10:00 AM - 8:00 PM)
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Indirapuram --}}
+                    <div class="col-lg-3 col-md-6">
+                        <div class="branch-box-card">
+                            <h5 class="fw-bold mb-2 font-16" style="color: #064E3B;">Indirapuram</h5>
+                            <p class="font-14 mb-2">
+                                <a href="tel:+919910881571" class="text-decoration-none fw-bold" style="color: #087A45;">
+                                    <i class="fa-solid fa-phone me-1 font-12"></i> +91-9910881571
+                                </a>
+                            </p>
+                            <p class="font-13 mb-3" style="color: #374151; line-height: 1.6;">
+                                A-203, Rajhans Plaza, Opp. Aditya Mall, Indirapuram, Ghaziabad - 201014
+                            </p>
+                            <div class="branch-hours-tag">
+                                <strong style="color: #087A45;">Hours:</strong> Sat (7:00 PM - 8:30 PM)
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Tilak Nagar --}}
+                    <div class="col-lg-3 col-md-6">
+                        <div class="branch-box-card">
+                            <h5 class="fw-bold mb-2 font-16" style="color: #064E3B;">Tilak Nagar</h5>
+                            <p class="font-14 mb-2">
+                                <a href="tel:+917042452308" class="text-decoration-none fw-bold" style="color: #087A45;">
+                                    <i class="fa-solid fa-phone me-1 font-12"></i> +91-7042452308
+                                </a>
+                            </p>
+                            <p class="font-13 mb-3" style="color: #374151; line-height: 1.6;">
+                                B-14, F/F, WZ-6/7, Ganesh Nagar, Tilak Nagar, Delhi 110018
+                            </p>
+                            <div class="branch-hours-tag">
+                                <strong style="color: #087A45;">Hours:</strong> Mon - Sun (8:00 AM - 8:00 PM)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
 
 @endsection

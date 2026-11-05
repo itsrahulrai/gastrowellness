@@ -115,4 +115,6 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    'admin_address' => env('ADMIN_ORDER_EMAIL', 'gastrowellness1234@gmail.com'),
+
 ];

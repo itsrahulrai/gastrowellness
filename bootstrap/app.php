@@ -10,6 +10,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->validateCsrfTokens(except: [
+            'razorpay/webhook',
+        ]);
         $middleware->alias([
             'auth.admin' => \App\Http\Middleware\AdminAuthenticate::class,
         ]);
