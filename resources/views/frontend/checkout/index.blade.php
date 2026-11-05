@@ -203,11 +203,30 @@
                                 </div>
                                 <div class="col-md-6">
                                     <label class="kpv-form-label">Mobile Phone Number <span class="text-danger">*</span></label>
-                                    <input type="tel" name="shipping_phone" class="form-control kpv-form-control @error('shipping_phone') is-invalid @enderror" value="{{ old('shipping_phone', Auth::user()->phone) }}" placeholder="10-digit mobile number" required>
+                                    <input type="tel" 
+                                           name="shipping_phone" 
+                                           id="shipping_phone" 
+                                           class="form-control kpv-form-control @error('shipping_phone') is-invalid @enderror" 
+                                           value="{{ old('shipping_phone', preg_replace('/[^0-9]/', '', substr(preg_replace('/[^0-9]/', '', Auth::user()->phone ?? ''), -10))) }}" 
+                                           placeholder="10-digit mobile number" 
+                                           maxlength="10" 
+                                           minlength="10" 
+                                           inputmode="numeric" 
+                                           pattern="[0-9]{10}" 
+                                           title="Please enter a valid 10-digit mobile number" 
+                                           onkeypress="return event.charCode >= 48 && event.charCode <= 57" 
+                                           oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" 
+                                           required>
+                                    @error('shipping_phone')
+                                        <div class="invalid-feedback d-block font-12">{{ $message }}</div>
+                                    @enderror
                                 </div>
                                 <div class="col-12">
                                     <label class="kpv-form-label">Street Address Line 1 <span class="text-danger">*</span></label>
-                                    <input type="text" name="shipping_address_line1" id="addr_line1" class="form-control kpv-form-control" value="{{ old('shipping_address_line1') }}" placeholder="Flat / House No. / Building / Street" required>
+                                    <input type="text" name="shipping_address_line1" id="addr_line1" class="form-control kpv-form-control @error('shipping_address_line1') is-invalid @enderror" value="{{ old('shipping_address_line1') }}" placeholder="Flat / House No. / Building / Street" required>
+                                    @error('shipping_address_line1')
+                                        <div class="invalid-feedback d-block font-12">{{ $message }}</div>
+                                    @enderror
                                 </div>
                                 <div class="col-12">
                                     <label class="kpv-form-label">Address Line 2 (Optional)</label>
@@ -215,15 +234,37 @@
                                 </div>
                                 <div class="col-md-4">
                                     <label class="kpv-form-label">City <span class="text-danger">*</span></label>
-                                    <input type="text" name="shipping_city" id="addr_city" class="form-control kpv-form-control" value="{{ old('shipping_city') }}" placeholder="City" required>
+                                    <input type="text" name="shipping_city" id="addr_city" class="form-control kpv-form-control @error('shipping_city') is-invalid @enderror" value="{{ old('shipping_city') }}" placeholder="City" required>
+                                    @error('shipping_city')
+                                        <div class="invalid-feedback d-block font-12">{{ $message }}</div>
+                                    @enderror
                                 </div>
                                 <div class="col-md-4">
                                     <label class="kpv-form-label">State <span class="text-danger">*</span></label>
-                                    <input type="text" name="shipping_state" id="addr_state" class="form-control kpv-form-control" value="{{ old('shipping_state') }}" placeholder="State" required>
+                                    <input type="text" name="shipping_state" id="addr_state" class="form-control kpv-form-control @error('shipping_state') is-invalid @enderror" value="{{ old('shipping_state') }}" placeholder="State" required>
+                                    @error('shipping_state')
+                                        <div class="invalid-feedback d-block font-12">{{ $message }}</div>
+                                    @enderror
                                 </div>
                                 <div class="col-md-4">
                                     <label class="kpv-form-label">Pincode <span class="text-danger">*</span></label>
-                                    <input type="text" name="shipping_pincode" id="addr_pincode" class="form-control kpv-form-control" value="{{ old('shipping_pincode') }}" placeholder="6-digit Pincode" required>
+                                    <input type="text" 
+                                           name="shipping_pincode" 
+                                           id="addr_pincode" 
+                                           class="form-control kpv-form-control @error('shipping_pincode') is-invalid @enderror" 
+                                           value="{{ old('shipping_pincode') }}" 
+                                           placeholder="6-digit Pincode" 
+                                           maxlength="6" 
+                                           minlength="6" 
+                                           inputmode="numeric" 
+                                           pattern="[0-9]{6}" 
+                                           title="Please enter a valid 6-digit pincode" 
+                                           onkeypress="return event.charCode >= 48 && event.charCode <= 57" 
+                                           oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);" 
+                                           required>
+                                    @error('shipping_pincode')
+                                        <div class="invalid-feedback d-block font-12">{{ $message }}</div>
+                                    @enderror
                                 </div>
                             </div>
                         </div>
@@ -359,7 +400,13 @@
         document.getElementById('addr_line2').value = addr.address_line2 || '';
         document.getElementById('addr_city').value = addr.city || '';
         document.getElementById('addr_state').value = addr.state || '';
-        document.getElementById('addr_pincode').value = addr.pincode || '';
+        document.getElementById('addr_pincode').value = (addr.pincode ? String(addr.pincode).replace(/[^0-9]/g, '').slice(0, 6) : '');
+        if (addr.phone) {
+            const phoneEl = document.getElementById('shipping_phone');
+            if (phoneEl) {
+                phoneEl.value = String(addr.phone).replace(/[^0-9]/g, '').slice(-10);
+            }
+        }
     }
 
     function updatePaymentCardStyles() {
