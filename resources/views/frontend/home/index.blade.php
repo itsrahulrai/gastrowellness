@@ -328,18 +328,20 @@
 
     <section class="gastro-concern-section">
         <div class="container">
-            <div class="d-flex align-items-end justify-content-between gastro-concern-header">
+            <div class="d-flex align-items-center justify-content-between gastro-concern-header mb-3">
                 <div>
                     <span class="gastro-concern-tag">Targeted Solutions</span>
                     <h3 class="gastro-concern-heading">Shop By Health Concern</h3>
                 </div>
-                <a href="{{ route('shop') }}" class="gastro-concern-all-link d-none d-sm-inline-flex">
-                    <span>All Concerns</span>
-                    <i class="fa-solid fa-arrow-right"></i>
-                </a>
+                <div>
+                    <a href="{{ route('shop') }}" class="gastro-concern-all-link">
+                        <span>View All</span>
+                        <i class="fa-solid fa-arrow-right font-11"></i>
+                    </a>
+                </div>
             </div>
 
-            <div class="row g-3">
+            <div class="row g-3 gastro-concern-row">
                 @if ($categoriesToDisplay->isNotEmpty())
                     @foreach ($categoriesToDisplay as $cat)
                         @php
@@ -363,7 +365,7 @@
                             // Dynamic image directly from database
                             $displayImg = $cat->image ? $cat->image_url : ($conf['fallback_img'] ?? base_public_url('template/media/category/c-1.png'));
                         @endphp
-                        <div class="col-xl-3 col-lg-3 col-md-6 col-12">
+                        <div class="col-xl-3 col-lg-3 col-md-6 gastro-concern-col">
                             <a href="{{ route('shop.category', $cat->slug) }}" class="gastro-concern-card" style="background-color: {{ $conf['card_bg'] }}; border-color: {{ $conf['border_color'] }};">
                                 <div class="concern-icon-wrapper">
                                     <img src="{{ $displayImg }}" alt="{{ $cat->name }}" class="concern-icon-img" loading="lazy" onerror="this.onerror=null;this.src='{{ $conf['fallback_img'] ?? base_public_url('template/media/category/c-1.png') }}';">
@@ -382,8 +384,78 @@
                     @endforeach
                 @endif
             </div>
+
+            {{-- Mobile Modern Scroller Controls (Active Dots + Counter + Touch/Arrow Controls) --}}
+            <div class="gastro-concern-mobile-footer d-flex d-md-none align-items-center justify-content-between mt-2 pt-1 px-1">
+                <div class="gastro-concern-dots d-flex align-items-center gap-1">
+                    @foreach ($categoriesToDisplay as $idx => $c)
+                        <span class="concern-dot {{ $idx === 0 ? 'active' : '' }}" data-index="{{ $idx }}"></span>
+                    @endforeach
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="font-11 fw-bold text-dark">
+                        <span id="concern-current-num" style="color: #064E3B;">1</span> / {{ $categoriesToDisplay->count() }}
+                    </span>
+                    <div class="d-flex align-items-center gap-1">
+                        <button type="button" class="gastro-concern-nav-btn" onclick="scrollConcernCards(-1)" aria-label="Previous Concern">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <button type="button" class="gastro-concern-nav-btn" onclick="scrollConcernCards(1)" aria-label="Next Concern">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
+
+    <script>
+        (function() {
+            const row = document.querySelector('.gastro-concern-row');
+            if (!row) return;
+
+            window.scrollConcernCards = function(dir) {
+                const card = row.querySelector('.gastro-concern-col');
+                const step = card ? (card.offsetWidth + 16) : row.offsetWidth;
+                row.scrollBy({ left: dir * step, behavior: 'smooth' });
+            };
+
+            const dots = document.querySelectorAll('.gastro-concern-dots .concern-dot');
+            const counterEl = document.getElementById('concern-current-num');
+            const cards = row.querySelectorAll('.gastro-concern-col');
+
+            dots.forEach((dot, idx) => {
+                dot.style.cursor = 'pointer';
+                dot.addEventListener('click', function() {
+                    const card = row.querySelector('.gastro-concern-col');
+                    const step = card ? (card.offsetWidth + 16) : row.offsetWidth;
+                    row.scrollTo({ left: idx * step, behavior: 'smooth' });
+                });
+            });
+
+            if (cards.length > 0 && dots.length > 0) {
+                let ticking = false;
+                row.addEventListener('scroll', function() {
+                    if (!ticking) {
+                        window.requestAnimationFrame(function() {
+                            const scrollLeft = row.scrollLeft;
+                            const cardWidth = (cards[0].offsetWidth + 16) || row.offsetWidth;
+                            const activeIdx = Math.min(Math.round(scrollLeft / cardWidth), cards.length - 1);
+                            
+                            dots.forEach((dot, i) => {
+                                dot.classList.toggle('active', i === activeIdx);
+                            });
+                            if (counterEl) {
+                                counterEl.textContent = (activeIdx + 1);
+                            }
+                            ticking = false;
+                        });
+                        ticking = true;
+                    }
+                }, { passive: true });
+            }
+        })();
+    </script>
 
 
     {{-- ==============================================================

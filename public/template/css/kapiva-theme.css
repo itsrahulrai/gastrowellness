@@ -3927,39 +3927,148 @@ footer.kpv-footer h5:after {
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
 }
 
+.gastro-concern-nav-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.2px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #064E3B;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 0;
+  font-size: 11px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+}
+.gastro-concern-nav-btn:hover,
+.gastro-concern-nav-btn:active {
+  background: #064E3B;
+  color: #FFFFFF;
+  border-color: #064E3B;
+}
+
+.gastro-concern-dots .concern-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #CBD5E1;
+  transition: all 0.25s ease;
+  display: inline-block;
+}
+.gastro-concern-dots .concern-dot.active {
+  width: 18px;
+  height: 6px;
+  border-radius: 6px;
+  background: #064E3B;
+}
+
 @media (max-width: 767.98px) {
   .gastro-concern-section {
-    padding: 28px 0 32px;
-  }
-  .gastro-concern-heading {
-    font-size: 20px !important;
+    padding: 22px 0 24px;
   }
   .gastro-concern-header {
-    margin-bottom: 16px;
+    margin-bottom: 12px;
+    align-items: center !important;
+  }
+  .gastro-concern-tag {
+    font-size: 10.5px !important;
+    letter-spacing: 0.6px !important;
+    margin-bottom: 2px !important;
+    display: inline-block;
+  }
+  .gastro-concern-heading {
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+    margin: 0 !important;
+    color: #064E3B !important;
+  }
+  .gastro-concern-all-link {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: #087A45 !important;
+    background: #EFF8F1 !important;
+    border: 1px solid #B8DFC7 !important;
+    border-radius: 6px !important;
+    padding: 5px 11px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    text-decoration: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+  }
+  .gastro-concern-row {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scroll-snap-type: x mandatory !important;
+    -webkit-overflow-scrolling: touch !important;
+    scroll-behavior: smooth !important;
+    gap: 16px !important;
+    padding: 4px 0 8px 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+  .gastro-concern-row::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+  .gastro-concern-col {
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    scroll-snap-align: start !important;
+    scroll-snap-stop: always !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
   }
   .gastro-concern-card {
-    padding: 6px 10px 6px 6px;
-    border-radius: 12px;
-    min-height: 76px;
+    width: 100% !important;
+    padding: 12px 14px 12px 12px !important;
+    border-radius: 14px !important;
+    min-height: 82px !important;
+    height: 100% !important;
+    box-shadow: 0 3px 12px rgba(6, 78, 59, 0.05) !important;
+    border-width: 1.5px !important;
+    box-sizing: border-box !important;
   }
   .concern-icon-wrapper {
-    flex: 0 0 70px;
-    width: 70px;
-    height: 66px;
-    margin-right: 6px;
+    flex: 0 0 66px !important;
+    width: 66px !important;
+    height: 62px !important;
+    background: #FFFFFF !important;
+    border-radius: 12px !important;
+    padding: 4px !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+    border: 1px solid rgba(0, 0, 0, 0.04) !important;
+    margin-right: 12px !important;
   }
   .concern-title {
-    font-size: 13px !important;
-    font-weight: 750 !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    color: #111827 !important;
+    margin-bottom: 2px !important;
   }
   .concern-desc {
-    font-size: 10.5px !important;
+    font-size: 11px !important;
+    color: #475569 !important;
+    font-weight: 500 !important;
+    line-height: 1.35 !important;
   }
   .concern-arrow-btn {
-    flex: 0 0 24px;
-    width: 24px;
-    height: 24px;
-    margin-left: 2px;
+    flex: 0 0 26px !important;
+    width: 26px !important;
+    height: 26px !important;
+    margin-left: 6px !important;
   }
   .kpv-product-card {
     border-radius: 12px;

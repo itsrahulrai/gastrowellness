@@ -61,7 +61,7 @@
     <!-- Main Wrapper Start -->
     <div id="scroll-container" class="main-wrapper">
 
-        {{-- TOP ANNOUNCEMENT & COUPON STRIP (100% Dynamic from Database) --}}
+        {{-- TOP ANNOUNCEMENT & COUPON STRIP (Only displayed when active coupon exists in database) --}}
         @php
             try {
                 $activeCoupons = \App\Models\Coupon::where('is_active', true)
@@ -75,13 +75,15 @@
                         $q->whereNull('usage_limit')->orWhereRaw('used_count < usage_limit');
                     })
                     ->orderBy('id', 'desc')
-                    ->get();
+                    ->get()
+                    ->filter->isValid();
             } catch (\Throwable $e) {
                 $activeCoupons = collect();
             }
         @endphp
-        <div class="kpv-exact-topbar" id="topAnnouncement">
-            @if($activeCoupons->isNotEmpty())
+
+        @if($activeCoupons->isNotEmpty())
+            <div class="kpv-exact-topbar" id="topAnnouncement">
                 <div class="topbar-rotator-wrap w-100 d-flex justify-content-center align-items-center position-relative">
                     @foreach($activeCoupons as $idx => $coupon)
                         @php
@@ -118,21 +120,9 @@
                         </div>
                     @endforeach
                 </div>
-            @else
-                {{-- Fallback: Free Delivery or Clinic Care Announcement --}}
-                <div class="topbar-center">
-                    <span class="topbar-tag-icon"><i class="fa-solid fa-truck-fast"></i></span>
-                    <span class="topbar-text">
-                        <span class="topbar-offer-badge">FREE DELIVERY</span>
-                        <span class="topbar-offer-label">ON ORDERS ABOVE ₹{{ number_format((float) setting('free_shipping_threshold', 2000)) }}</span>
-                        <span class="topbar-divider">&bull;</span>
-                        <span class="topbar-use-code">100% AYURVEDIC &amp; CLINICALLY FORMULATED</span>
-                    </span>
-                    <a href="{{ route('shop') }}" class="topbar-pill-btn d-none d-sm-inline-flex">SHOP NOW</a>
-                </div>
-            @endif
-            <button type="button" class="topbar-close" onclick="document.getElementById('topAnnouncement').style.display='none';" aria-label="Close Announcement">&times;</button>
-        </div>
+                <button type="button" class="topbar-close" onclick="document.getElementById('topAnnouncement').style.display='none';" aria-label="Close Announcement">&times;</button>
+            </div>
+        @endif
 
         {{-- EXACT KAPIVA MAIN HEADER (From Image 1) --}}
         <header class="kpv-exact-header sticky-top shadow-sm">
@@ -752,11 +742,6 @@
         </div>
     </aside>
 
-    {{-- EXACT FLOATING WHATSAPP BUTTON (From Image 2) --}}
-    <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', setting('site_phone', '919212395788')) }}?text=Hello%20GastroWellness,%20I%20need%20assistance%20with%20Ayurvedic%20care." 
-       class="kpv-whatsapp-float" target="_blank" title="Chat on WhatsApp" aria-label="Chat on WhatsApp">
-        <i class="fa-brands fa-whatsapp"></i>
-    </a>
 
     <!-- Sliding Mini-Cart Drawer (Sidebar Cart) -->
     <aside id="sidebar-cart">
