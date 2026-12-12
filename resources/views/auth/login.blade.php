@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Login')
+@section('meta_robots', 'noindex, nofollow')
 
 @section('content')
 
@@ -29,7 +30,13 @@
 
 
 
-                        {{-- Error --}}
+                        {{-- Status / Error --}}
+                        @if (session('status'))
+                            <div class="alert alert-success border-0 rounded-4 py-2 font-14">
+                                <i class="bi bi-check-circle-fill me-1"></i> {{ session('status') }}
+                            </div>
+                        @endif
+
                         @if ($errors->any())
                             <div class="alert alert-danger border-0 rounded-4 py-2">
                                 {{ $errors->first() }}
@@ -44,19 +51,19 @@
                             @csrf
 
 
-                            {{-- Email --}}
+                            {{-- Email or Phone --}}
                             <div class="mb-3">
 
                                 <label class="login-label">
-                                    Email Address
+                                    Email or Phone Number
                                 </label>
 
                                 <div class="login-input-wrap">
 
-                                    <i class="bi bi-envelope"></i>
+                                    <i class="bi bi-person"></i>
 
-                                    <input type="email" name="email" value="{{ old('email') }}" required autofocus
-                                        placeholder="Enter your email" class="form-control login-input">
+                                    <input type="text" name="login" value="{{ old('login', old('email')) }}" required autofocus
+                                        placeholder="Enter email or phone number" class="form-control login-input">
 
                                 </div>
 
@@ -98,6 +105,10 @@
                                     </label>
 
                                 </div>
+
+                                <a href="{{ route('password.request') }}" class="login-link" style="font-size: 0.85rem;">
+                                    Forgot Password?
+                                </a>
 
                             </div>
 

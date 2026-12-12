@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Secure Checkout - GastroWellness')
+@section('meta_robots', 'noindex, nofollow')
 
 @push('styles')
 <style>
@@ -192,14 +193,32 @@
 
                         {{-- Delivery / Shipping Form --}}
                         <div class="kpv-checkout-card">
-                            <h5 class="kpv-checkout-header">
-                                <i class="fa-solid fa-truck-ramp-box text-success"></i> Shipping &amp; Delivery Address
-                            </h5>
+                            <div class="kpv-checkout-header justify-content-between flex-wrap gap-2">
+                                <span class="d-flex align-items-center gap-2">
+                                    <i class="fa-solid fa-truck-ramp-box text-success"></i> Shipping &amp; Delivery Address
+                                </span>
+                                @guest
+                                    <a href="{{ route('login') }}" class="font-12 fw-bold text-decoration-none" style="color: #087A45;">
+                                        <i class="fa-regular fa-circle-user me-1"></i> Already have an account? Sign In
+                                    </a>
+                                @endguest
+                            </div>
                             
                             <div class="row g-3">
                                 <div class="col-md-6">
                                     <label class="kpv-form-label">Full Name <span class="text-danger">*</span></label>
-                                    <input type="text" name="shipping_name" class="form-control kpv-form-control @error('shipping_name') is-invalid @enderror" value="{{ old('shipping_name', Auth::user()->name) }}" placeholder="Enter full name" required>
+                                    <input type="text"
+                                           name="shipping_name"
+                                           class="form-control kpv-form-control @error('shipping_name') is-invalid @enderror"
+                                           value="{{ old('shipping_name', Auth::user()?->name) }}"
+                                           placeholder="Enter full name"
+                                           pattern="[a-zA-Z\s.\-']{2,100}"
+                                           title="Please enter a valid name using letters only"
+                                           oninput="this.value = this.value.replace(/[^a-zA-Z\s.\-']/g, '');"
+                                           required>
+                                    @error('shipping_name')
+                                        <div class="invalid-feedback d-block font-12">{{ $message }}</div>
+                                    @enderror
                                 </div>
                                 <div class="col-md-6">
                                     <label class="kpv-form-label">Mobile Phone Number <span class="text-danger">*</span></label>
@@ -207,7 +226,7 @@
                                            name="shipping_phone" 
                                            id="shipping_phone" 
                                            class="form-control kpv-form-control @error('shipping_phone') is-invalid @enderror" 
-                                           value="{{ old('shipping_phone', preg_replace('/[^0-9]/', '', substr(preg_replace('/[^0-9]/', '', Auth::user()->phone ?? ''), -10))) }}" 
+                                           value="{{ old('shipping_phone', preg_replace('/[^0-9]/', '', substr(preg_replace('/[^0-9]/', '', Auth::user()?->phone ?? ''), -10))) }}" 
                                            placeholder="10-digit mobile number" 
                                            maxlength="10" 
                                            minlength="10" 
@@ -218,6 +237,13 @@
                                            oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" 
                                            required>
                                     @error('shipping_phone')
+                                        <div class="invalid-feedback d-block font-12">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="col-12">
+                                    <label class="kpv-form-label">Email Address <span class="text-danger">*</span></label>
+                                    <input type="email" name="shipping_email" class="form-control kpv-form-control @error('shipping_email') is-invalid @enderror" value="{{ old('shipping_email', Auth::user()?->email) }}" pattern="[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,10}" title="Please enter a valid email address (e.g. name@gmail.com)" placeholder="Enter your email address (for order confirmation &amp; invoice)" required>
+                                    @error('shipping_email')
                                         <div class="invalid-feedback d-block font-12">{{ $message }}</div>
                                     @enderror
                                 </div>
@@ -282,16 +308,7 @@
                                         <div class="fw-bold font-14" style="color: #111827;">Online Payment (UPI, Debit/Credit Card, NetBanking)</div>
                                         <div class="font-12 mt-1" style="color: #374151; font-weight: 500;">Fast &amp; secure instant confirmation via Razorpay</div>
                                     </div>
-                                    <span class="badge font-11 fw-bold px-2 py-1" style="background:#EFF8F1;color:#064E3B;border:1px solid #B8DFC7;">RECOMMENDED</span>
-                                </label>
-
-                                <label class="kpv-payment-card" id="payment-label-cod">
-                                    <input type="radio" name="payment_method" value="cod" class="form-check-input mt-1" onchange="updatePaymentCardStyles()">
-                                    <div class="flex-grow-1">
-                                        <div class="fw-bold font-14" style="color: #111827;">Cash on Delivery (COD)</div>
-                                        <div class="font-12 mt-1" style="color: #374151; font-weight: 500;">Pay in cash or UPI when medicine is delivered at your doorstep</div>
-                                    </div>
-                                    <span class="font-16 text-success fw-bold">₹</span>
+                                    <span class="badge font-11 fw-bold px-2 py-1" style="background:#EFF8F1;color:#064E3B;border:1px solid #B8DFC7;">SECURE ONLINE</span>
                                 </label>
                             </div>
 

@@ -20,6 +20,9 @@ class OrderService
         return DB::transaction(function () use ($checkoutData) {
             $userId      = $checkoutData['user_id'];
             $cartItems   = $this->cartService->getItems();
+            if ($cartItems->isEmpty()) {
+                throw new \RuntimeException('Cannot create order from an empty cart.');
+            }
             $couponCode  = $checkoutData['coupon_code'] ?? null;
             $totals      = $this->cartService->totals($couponCode);
 

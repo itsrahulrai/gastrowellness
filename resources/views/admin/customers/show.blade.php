@@ -185,10 +185,10 @@
                                     </td>
 
                                     <td>
-                                        <strong>₹{{ number_format($order->total, 2) }}</strong>
+                                        <strong>₹{{ money_num($order->total) }}</strong>
                                         <div style="font-size:.72rem;color:#6c757d;">
                                             @if($order->shipping_charge > 0)
-                                                Shipping: ₹{{ number_format($order->shipping_charge, 2) }}
+                                                Shipping: ₹{{ money_num($order->shipping_charge) }}
                                             @else
                                                 <span class="text-success">Free Delivery</span>
                                             @endif

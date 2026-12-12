@@ -80,17 +80,17 @@
                             @if($coupon->type == 'percentage')
                                 {{ $coupon->value }}%
                             @else
-                                ₹{{ number_format($coupon->value, 2) }}
+                                ₹{{ money_num($coupon->value) }}
                             @endif
                         </td>
 
                         <td>
-                            ₹{{ number_format($coupon->min_order_amount, 2) }}
+                            ₹{{ money_num($coupon->min_order_amount) }}
                         </td>
 
                         <td>
                             @if($coupon->max_discount_amount)
-                                ₹{{ number_format($coupon->max_discount_amount, 2) }}
+                                ₹{{ money_num($coupon->max_discount_amount) }}
                             @else
                                 -
                             @endif
@@ -103,15 +103,21 @@
                         </td>
 
                         <td>
-                            @if($coupon->is_active)
-                                <span class="badge bg-success">
-                                    Active
-                                </span>
-                            @else
-                                <span class="badge bg-danger">
-                                    Inactive
-                                </span>
-                            @endif
+                            <form method="POST" action="{{ route('admin.coupons.toggle', $coupon) }}" class="d-inline">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit" class="border-0 bg-transparent p-0" title="Click to toggle status" style="cursor: pointer;">
+                                    @if($coupon->is_active)
+                                        <span class="badge bg-success" style="cursor: pointer;">
+                                            <i class="fa-solid fa-toggle-on me-1"></i> Active
+                                        </span>
+                                    @else
+                                        <span class="badge bg-danger" style="cursor: pointer;">
+                                            <i class="fa-solid fa-toggle-off me-1"></i> Inactive
+                                        </span>
+                                    @endif
+                                </button>
+                            </form>
                         </td>
 
                         <td>

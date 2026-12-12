@@ -30,22 +30,20 @@ class CouponController extends Controller
             'max_discount_amount'  => 'nullable|numeric|min:0',
             'usage_limit'          => 'nullable|integer|min:1',
             'usage_limit_per_user' => 'integer|min:1',
-            'is_active'            => 'boolean',
             'starts_at'            => 'nullable|date',
             'expires_at'           => 'nullable|date|after:starts_at',
         ]);
-        $data['code'] = strtoupper($data['code']);
+        $data['code'] = strtoupper(trim($data['code']));
+        $data['is_active'] = $request->boolean('is_active');
         Coupon::create($data);
         return redirect()->route('admin.coupons.index')->with('success', 'Coupon created.');
     }
-
 
     public function edit($id)
     {
         $coupon = Coupon::findOrFail($id);
         return view('admin.coupons.create', compact('coupon'));
     }
-
 
     public function update(Request $request, Coupon $coupon)
     {
@@ -58,12 +56,20 @@ class CouponController extends Controller
             'max_discount_amount'  => 'nullable|numeric|min:0',
             'usage_limit'          => 'nullable|integer|min:1',
             'usage_limit_per_user' => 'integer|min:1',
-            'is_active'            => 'boolean',
             'starts_at'            => 'nullable|date',
             'expires_at'           => 'nullable|date',
         ]);
+        $data['code'] = strtoupper(trim($data['code']));
+        $data['is_active'] = $request->boolean('is_active');
         $coupon->update($data);
         return redirect()->route('admin.coupons.index')->with('success', 'Coupon updated.');
+    }
+
+    public function toggle(Coupon $coupon)
+    {
+        $coupon->update(['is_active' => !$coupon->is_active]);
+        $statusText = $coupon->is_active ? 'activated' : 'deactivated';
+        return back()->with('success', "Coupon {$coupon->code} has been {$statusText}.");
     }
 
 

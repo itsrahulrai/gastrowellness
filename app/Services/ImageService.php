@@ -8,9 +8,16 @@ use Illuminate\Support\Str;
 
 class ImageService
 {
+    private const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif'];
+
     public function store(UploadedFile $file, string $directory, int $maxWidth = 1200): string
     {
-        $filename = Str::uuid() . '.' . $file->getClientOriginalExtension();
+        $ext = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension());
+        if (!in_array($ext, self::ALLOWED_EXTENSIONS, true)) {
+            throw new \InvalidArgumentException('Unsupported or unsafe image file type.');
+        }
+
+        $filename = Str::uuid() . '.' . $ext;
         $path = $file->storeAs($directory, $filename, 'public');
         return $path;
     }

@@ -15,7 +15,22 @@ class CartController extends Controller
     {
         $items  = $this->cartService->getItems();
         $totals = $this->cartService->totals(session('coupon_code'));
-        return view('frontend.cart.index', compact('items', 'totals'));
+
+        $activeCoupons = Coupon::where('is_active', true)
+            ->where(function ($q) {
+                $q->whereNull('starts_at')->orWhere('starts_at', '<=', now());
+            })
+            ->where(function ($q) {
+                $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
+            })
+            ->where(function ($q) {
+                $q->whereNull('usage_limit')->orWhereRaw('used_count < usage_limit');
+            })
+            ->orderBy('id', 'desc')
+            ->get()
+            ->filter->isValid();
+
+        return view('frontend.cart.index', compact('items', 'totals', 'activeCoupons'));
     }
 
     public function drawer()
@@ -72,11 +87,15 @@ class CartController extends Controller
         $item   = \App\Models\Cart::with(['product', 'productVariant'])->find($cartId);
 
         if ($request->ajax()) {
+            $drawerItems = $this->cartService->getItems();
+            $html = view('partials.drawer-cart-items', compact('drawerItems'))->render();
+
             return response()->json([
                 'success'            => true,
                 'count'              => $this->cartService->count(),
                 'item_line_total'    => $item ? money($item->line_total) : null,
                 'item_quantity'      => $item ? $item->quantity : (int) $request->quantity,
+                'subtotal'           => money($totals['subtotal'] ?? 0),
                 'formatted_subtotal' => money($totals['subtotal'] ?? 0),
                 'formatted_discount' => money($totals['discount'] ?? 0),
                 'has_discount'       => ($totals['discount'] ?? 0) > 0,
@@ -84,6 +103,7 @@ class CartController extends Controller
                 'is_free_shipping'   => ($totals['shippingCharge'] ?? 0) <= 0,
                 'formatted_total'    => money($totals['total'] ?? 0),
                 'totals'             => $totals,
+                'html'               => $html,
             ]);
         }
 

@@ -10,8 +10,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->append(\App\Http\Middleware\AntiHackShield::class);
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         $middleware->validateCsrfTokens(except: [
             'razorpay/webhook',
+            'shiprocket/webhook',
         ]);
         $middleware->alias([
             'auth.admin' => \App\Http\Middleware\AdminAuthenticate::class,

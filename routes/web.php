@@ -11,10 +11,12 @@ use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReviewController;
+use App\Http\Controllers\Admin\SeoController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\SubcategoryController;
 use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Frontend\CartController;
@@ -46,6 +48,12 @@ Route::middleware('guest')->group(function () {
     Route::post('/login/otp/send', [LoginController::class, 'sendOtp'])->name('login.otp.send');
     Route::get('/login/otp/verify', [LoginController::class, 'showOtpForm'])->name('login.otp.verify');
     Route::post('/login/otp/verify', [LoginController::class, 'verifyOtp'])->name('login.otp.verify.submit');
+
+    // Forgot & Reset Password
+    Route::get('/forgot-password', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
+    Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
+    Route::get('/reset-password/{token}', [ForgotPasswordController::class, 'showResetForm'])->name('password.reset');
+    Route::post('/reset-password', [ForgotPasswordController::class, 'reset'])->name('password.update');
 });
 
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->middleware('auth');
@@ -77,8 +85,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/products/{product}/review',[FrontendReviewController::class, 'store'])->name('reviews.store');
 });
 
-// Checkout (auth required)
-Route::middleware('auth')->prefix('checkout')->name('checkout.')->group(function () {
+// Checkout (supports both authenticated & auto-account guest checkout)
+Route::prefix('checkout')->name('checkout.')->group(function () {
     Route::get('/', [CheckoutController::class, 'index'])->name('index');
     Route::post('/', [CheckoutController::class, 'process'])->name('process');
     Route::post('/razorpay/callback', [CheckoutController::class, 'razorpayCallback'])->name('razorpay.callback');
@@ -86,8 +94,14 @@ Route::middleware('auth')->prefix('checkout')->name('checkout.')->group(function
     Route::get('/failure', [CheckoutController::class, 'failure'])->name('failure');
 });
 
+// Background Email Queue Runner (non-blocking)
+Route::post('/queue/process', [CheckoutController::class, 'processQueue'])->middleware('throttle:20,1')->name('queue.process');
+
 // Razorpay Webhook (Public endpoint, CSRF exempt)
 Route::post('/razorpay/webhook', [\App\Http\Controllers\Frontend\RazorpayWebhookController::class, 'handle'])->name('razorpay.webhook');
+
+// Shiprocket Webhook (Public endpoint, CSRF exempt)
+Route::post('/shiprocket/webhook', [\App\Http\Controllers\ShiprocketWebhookController::class, 'handle'])->name('shiprocket.webhook');
 
 // Customer Dashboard
 Route::middleware('auth')->prefix('account')->name('account.')->group(function () {
@@ -107,7 +121,7 @@ Route::middleware('auth')->prefix('account')->name('account.')->group(function (
 
 // Track Order
 Route::get('/track-order', [\App\Http\Controllers\Frontend\TrackOrderController::class, 'index'])->name('order.track');
-Route::post('/track-order', [\App\Http\Controllers\Frontend\TrackOrderController::class, 'track'])->name('order.track.search');
+Route::post('/track-order', [\App\Http\Controllers\Frontend\TrackOrderController::class, 'track'])->middleware('throttle:20,1')->name('order.track.search');
 
 // Blog
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
@@ -119,12 +133,12 @@ Route::get('/profile', [PageController::class, 'profile'])->name('profile');
 
 
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
-Route::post('/contact', [PageController::class, 'submitContact'])->name('contact.submit');
+Route::post('/contact', [PageController::class, 'submitContact'])->middleware('throttle:10,1')->name('contact.submit');
 Route::get('/faq', [PageController::class, 'faq'])->name('faq');
 // Route::get('/privacy-policy', [PageController::class, 'privacy'])->name('privacy');
 // Route::get('/terms-conditions', [PageController::class, 'terms'])->name('terms');
 // Route::get('/refund-policy', [PageController::class, 'refund'])->name('refund');
-Route::post('/newsletter/subscribe', [PageController::class, 'newsletter'])->name('newsletter.subscribe');
+Route::post('/newsletter/subscribe', [PageController::class, 'newsletter'])->middleware('throttle:10,1')->name('newsletter.subscribe');
 
 
 
@@ -167,9 +181,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('categories/{category}/subcategories', [ProductController::class, 'getSubcategories'])->name('categories.subcategories');
 
         // Orders
+        Route::get('orders-notify-count', [AdminOrderController::class, 'notifyCount'])->name('orders.notify-count');
         Route::resource('orders', AdminOrderController::class)->only(['index', 'show']);
         Route::patch('orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
         Route::get('orders/{order}/invoice', [AdminOrderController::class, 'invoice'])->name('orders.invoice');
+        Route::post('orders/{order}/shiprocket/create', [AdminOrderController::class, 'shiprocketCreate'])->name('orders.shiprocket.create');
+        Route::post('orders/{order}/shiprocket/awb', [AdminOrderController::class, 'shiprocketAwb'])->name('orders.shiprocket.awb');
+        Route::post('orders/{order}/shiprocket/pickup', [AdminOrderController::class, 'shiprocketPickup'])->name('orders.shiprocket.pickup');
 
         // Customers
         Route::get('customers', [CustomerController::class, 'index'])->name('customers.index');
@@ -177,6 +195,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::patch('customers/{customer}/toggle', [CustomerController::class, 'toggleStatus'])->name('customers.toggle');
 
         // Coupons
+        Route::patch('coupons/{coupon}/toggle', [CouponController::class, 'toggle'])->name('coupons.toggle');
         Route::resource('coupons', CouponController::class)->except(['show']);
 
         // Banners
@@ -206,6 +225,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('settings/smtp', [SettingsController::class, 'updateSmtp'])->name('settings.smtp.update');
         Route::get('settings/seo', [SettingsController::class, 'seo'])->name('settings.seo');
         Route::post('settings/seo', [SettingsController::class, 'updateSeo'])->name('settings.seo.update');
+
+        // Unified SEO Manager
+        Route::get('seo', [SeoController::class, 'index'])->name('seo.index');
+        Route::post('seo/page/{seoPage}', [SeoController::class, 'updatePage'])->name('seo.page.update');
+        Route::post('seo/entity', [SeoController::class, 'updateEntity'])->name('seo.entity.update');
+        Route::post('seo/auto-fill', [SeoController::class, 'autoFillMissing'])->name('seo.autofill');
 
 
             Route::resource('pages', AdminPageController::class)->except(['show']);

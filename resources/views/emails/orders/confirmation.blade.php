@@ -50,12 +50,19 @@
       <thead>
         <tr>
           <th>Product</th>
-          <th>Qty</th>
+          <th style="text-align:center">Qty</th>
           <th style="text-align:right">Price</th>
+          <th style="text-align:right">Total</th>
         </tr>
       </thead>
       <tbody>
         @foreach($order->items as $item)
+        @php
+          $unitPrice = ($item->sale_price && $item->sale_price > 0)
+              ? (float) $item->sale_price
+              : (($item->total && $item->quantity) ? ((float) $item->total / (int) $item->quantity) : (float) $item->price);
+          $hasDiscount = (float) $item->price > $unitPrice;
+        @endphp
         <tr>
           <td>
             {{ $item->product_name }}
@@ -63,8 +70,14 @@
               <br><small style="color:#888">{{ $item->variant_label }}</small>
             @endif
           </td>
-          <td>{{ $item->quantity }}</td>
-          <td style="text-align:right">₹{{ number_format($item->total, 2) }}</td>
+          <td style="text-align:center">{{ $item->quantity }}</td>
+          <td style="text-align:right">
+            <strong>₹{{ money_num($unitPrice) }}</strong>
+            @if($hasDiscount)
+              <br><span style="font-size:11px;color:#888;text-decoration:line-through;">₹{{ money_num($item->price) }}</span>
+            @endif
+          </td>
+          <td style="text-align:right;font-weight:600">₹{{ money_num($item->total) }}</td>
         </tr>
         @endforeach
       </tbody>
@@ -72,12 +85,12 @@
 
     <div class="totals">
       <table>
-        <tr><td>Subtotal</td><td>₹{{ number_format($order->subtotal, 2) }}</td></tr>
+        <tr><td>Subtotal</td><td>₹{{ money_num($order->subtotal) }}</td></tr>
         @if($order->discount_amount > 0)
-        <tr><td>Discount</td><td>-₹{{ number_format($order->discount_amount, 2) }}</td></tr>
+        <tr><td>Discount</td><td>-₹{{ money_num($order->discount_amount) }}</td></tr>
         @endif
-        <tr><td>Shipping</td><td>{{ $order->shipping_charge > 0 ? '₹'.number_format($order->shipping_charge,2) : 'Free' }}</td></tr>
-        <tr class="grand-total"><td>Total</td><td>₹{{ number_format($order->total, 2) }}</td></tr>
+        <tr><td>Shipping</td><td>{{ $order->shipping_charge > 0 ? '₹'.money_num($order->shipping_charge) : 'Free' }}</td></tr>
+        <tr class="grand-total"><td>Total</td><td>₹{{ money_num($order->total) }}</td></tr>
       </table>
     </div>
 

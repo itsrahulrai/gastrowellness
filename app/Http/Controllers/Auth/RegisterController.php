@@ -18,17 +18,24 @@ class RegisterController extends Controller
     }
 
     public function register(Request $request) {
+        if ($request->has('email')) {
+            $request->merge(['email' => strtolower(trim((string) $request->email))]);
+        }
+
         $data = $request->validate([
-            'name'     => 'required|string|max:100',
-            'email'    => 'required|email|unique:users',
+            'name'     => ['required', 'string', 'min:2', 'max:100', "regex:/^[a-zA-Z\s.\-']+$/"],
+            'email'    => ['required', 'email', 'max:150', 'regex:/^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,10}$/', 'unique:users'],
             'phone'    => 'required|string|max:15|unique:users',
             'password' => 'required|min:8|confirmed',
+        ], [
+            'name.regex'  => 'Full name must contain letters only (no numbers).',
+            'email.regex' => 'Please enter a valid email address (e.g. name@gmail.com).',
         ]);
 
         $user = User::create($data);
         event(new Registered($user));
-        Auth::login($user);
         $this->cartService->mergeTo($user->id);
+        Auth::login($user);
         return redirect()->route('home')->with('success', 'Welcome to Gastro Wellness!');
     }
 }

@@ -1006,7 +1006,7 @@
                                         <div class="text-start text-sm-end">
                                             <span class="order-total-label d-block">Grand Total</span>
                                             <div class="order-total-amount m-0">
-                                                {{ setting('currency_symbol', '₹') }} {{ number_format($order->total, 2) }}
+                                                {{ setting('currency_symbol', '₹') }} {{ money_num($order->total) }}
                                             </div>
                                         </div>
                                         <div class="text-end">
@@ -1246,14 +1246,14 @@
                                                     @endphp
                                                     <small class="font-12" style="color: #1F2937;">
                                                         Qty: <strong class="text-dark">{{ $item->quantity }}</strong> &bull; 
-                                                        <strong>₹ {{ number_format($unitPrice, 2) }}</strong> each
+                                                        <strong>₹ {{ money_num($unitPrice) }}</strong> each
                                                         @if($hasDiscount)
-                                                            <del class="text-muted font-11 ms-1">₹ {{ number_format($item->price, 2) }}</del>
+                                                            <del class="text-muted font-11 ms-1">₹ {{ money_num($item->price) }}</del>
                                                         @endif
                                                     </small>
                                                 </div>
                                                 <div class="text-end fw-bold text-success font-13 flex-shrink-0">
-                                                    ₹ {{ number_format($item->total ?? ($unitPrice * $item->quantity), 2) }}
+                                                    ₹ {{ money_num($item->total ?? ($unitPrice * $item->quantity)) }}
                                                 </div>
                                             </div>
                                         @endforeach
@@ -1261,21 +1261,21 @@
 
                                     {{-- Order Financial Breakdown (Including Shipping) --}}
                                     <div class="mt-3 pt-3 border-top" style="border-color: #E5E7EB !important;">
-                                        <div class="d-flex justify-content-between font-13 text-muted mb-1">
-                                            <span>Items Subtotal</span>
-                                            <span class="text-dark fw-semibold">₹ {{ number_format($order->subtotal, 2) }}</span>
+                                        <div class="d-flex justify-content-between font-13 mb-2" style="color: #111827; font-weight: 600;">
+                                            <span class="text-dark fw-semibold">Items Subtotal</span>
+                                            <span class="text-dark fw-bold">₹ {{ money_num($order->subtotal) }}</span>
                                         </div>
                                         @if($order->discount_amount > 0)
-                                            <div class="d-flex justify-content-between font-13 text-success mb-1">
+                                            <div class="d-flex justify-content-between font-13 text-success mb-2 fw-semibold">
                                                 <span>Discount {{ $order->coupon_code ? '(' . $order->coupon_code . ')' : '' }}</span>
-                                                <span class="fw-bold">- ₹ {{ number_format($order->discount_amount, 2) }}</span>
+                                                <span class="fw-bold">- ₹ {{ money_num($order->discount_amount) }}</span>
                                             </div>
                                         @endif
-                                        <div class="d-flex justify-content-between font-13 text-muted mb-2">
-                                            <span>Shipping & Delivery</span>
+                                        <div class="d-flex justify-content-between font-13 mb-2" style="color: #111827; font-weight: 600;">
+                                            <span class="text-dark fw-semibold">Shipping & Delivery</span>
                                             <span>
                                                 @if($order->shipping_charge > 0)
-                                                    <strong class="text-dark">₹ {{ number_format($order->shipping_charge, 2) }}</strong>
+                                                    <strong class="text-dark">₹ {{ money_num($order->shipping_charge) }}</strong>
                                                 @else
                                                     <strong class="text-success"><i class="fa-solid fa-truck-fast me-1 font-11"></i>FREE</strong>
                                                 @endif
@@ -1283,7 +1283,7 @@
                                         </div>
                                         <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-1" style="border-color: #E5E7EB !important;">
                                             <span class="fw-bold font-14 text-dark">Total Amount</span>
-                                            <span class="fw-bold font-16" style="color: #087A45;">₹ {{ number_format($order->total, 2) }}</span>
+                                            <span class="fw-bold font-16" style="color: #087A45;">₹ {{ money_num($order->total) }}</span>
                                         </div>
                                     </div>
                                 </div>

@@ -43,7 +43,8 @@
                 </div>
             @endif
 
-            {{-- Ratings --}}
+            {{-- Ratings (Hidden as requested) --}}
+            {{--
             <div class="kpv-card-rating">
                 @php
                     $avgRating = (float) ($product->avg_rating ?? 5.0);
@@ -53,8 +54,9 @@
                 @for($i = 1; $i <= 5; $i++)
                     <i class="fa-solid fa-star{{ $i <= round($avgRating) ? '' : ' text-muted opacity-25' }}"></i>
                 @endfor
-                <span class="rating-text">({{ $reviewCount > 0 ? $reviewCount : rand(12, 85) }})</span>
+                <span class="rating-text">({{ $reviewCount > 0 ? $reviewCount : 10 }})</span>
             </div>
+            --}}
 
             {{-- Price Row --}}
             <div class="kpv-card-price-row">

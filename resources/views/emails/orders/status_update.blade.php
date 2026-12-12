@@ -74,12 +74,12 @@
       <table>
         <tr><td>Order Number</td><td>#{{ $order->order_number }}</td></tr>
         <tr><td>Order Date</td><td>{{ $order->created_at->format('d M Y') }}</td></tr>
-        <tr><td>Subtotal</td><td>₹{{ number_format($order->subtotal, 2) }}</td></tr>
+        <tr><td>Subtotal</td><td>₹{{ money_num($order->subtotal) }}</td></tr>
         @if($order->discount_amount > 0)
-        <tr><td>Discount {{ $order->coupon_code ? '(' . $order->coupon_code . ')' : '' }}</td><td style="color:#059669;">-₹{{ number_format($order->discount_amount, 2) }}</td></tr>
+        <tr><td>Discount {{ $order->coupon_code ? '(' . $order->coupon_code . ')' : '' }}</td><td style="color:#059669;">-₹{{ money_num($order->discount_amount) }}</td></tr>
         @endif
-        <tr><td>Shipping Charge</td><td>{{ $order->shipping_charge > 0 ? '₹' . number_format($order->shipping_charge, 2) : 'Free' }}</td></tr>
-        <tr style="border-top: 1px solid #CFFFDC; font-weight: bold;"><td>Total Amount</td><td style="color: #0F766E;">₹{{ number_format($order->total, 2) }}</td></tr>
+        <tr><td>Shipping Charge</td><td>{{ $order->shipping_charge > 0 ? '₹' . money_num($order->shipping_charge) : 'Free' }}</td></tr>
+        <tr style="border-top: 1px solid #CFFFDC; font-weight: bold;"><td>Total Amount</td><td style="color: #0F766E;">₹{{ money_num($order->total) }}</td></tr>
       </table>
     </div>
 

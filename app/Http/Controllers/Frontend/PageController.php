@@ -140,17 +140,32 @@ class PageController extends Controller
 
     public function sitemap()
     {
-        $products   = \App\Models\Product::active()->get(['slug','updated_at']);
-        $categories = \App\Models\Category::active()->get(['slug','updated_at']);
-        $blogs      = \App\Models\Blog::published()->get(['slug','updated_at']);
-        return response()->view('frontend.pages.sitemap', compact('products','categories','blogs'))
+        $products      = \App\Models\Product::active()->get(['slug', 'updated_at']);
+        $categories    = \App\Models\Category::active()->get(['slug', 'updated_at']);
+        $subcategories = \App\Models\Subcategory::with('category:id,slug')->where('is_active', true)->get(['id', 'category_id', 'slug', 'updated_at']);
+        $blogs         = \App\Models\Blog::published()->get(['slug', 'updated_at']);
+        $pages         = \App\Models\Page::where('status', 'published')->get(['slug', 'updated_at']);
+
+        return response()->view('frontend.pages.sitemap', compact('products', 'categories', 'subcategories', 'blogs', 'pages'))
             ->header('Content-Type', 'application/xml');
     }
 
     public function robots()
     {
-        $content = "User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: " . url('/sitemap.xml');
-        return response($content)->header('Content-Type', 'text/plain');
+        $lines = [
+            'User-agent: *',
+            'Allow: /',
+            'Disallow: /admin/',
+            'Disallow: /cart',
+            'Disallow: /checkout',
+            'Disallow: /account',
+            'Disallow: /login',
+            'Disallow: /register',
+            'Disallow: /wishlist',
+            'Sitemap: ' . url('/sitemap.xml'),
+        ];
+
+        return response(implode("\n", $lines))->header('Content-Type', 'text/plain');
     }
 
     public function show($slug)

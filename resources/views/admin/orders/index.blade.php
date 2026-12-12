@@ -59,12 +59,12 @@
                         <div style="font-size:.87rem;font-weight:600;">{{ $order->shipping_name }}</div>
                         <div style="font-size:.76rem;color:#6c757d;">{{ $order->user->email ?? '' }}</div>
                     </td>
-                    <td style="font-size:.84rem;">{{ $order->items->count() }} item(s)</td>
+                    <td style="font-size:.84rem;">{{ $order->items->sum('quantity') }} item(s)</td>
                     <td>
-                        <span style="font-weight:700;color:#064E3B;">₹{{ number_format($order->total, 2) }}</span>
+                        <span style="font-weight:700;color:#064E3B;">₹{{ money_num($order->total) }}</span>
                         <div style="font-size:.72rem;color:#6c757d;">
                             @if($order->shipping_charge > 0)
-                                Ship: ₹{{ number_format($order->shipping_charge, 2) }}
+                                Ship: ₹{{ money_num($order->shipping_charge) }}
                             @else
                                 <span class="text-success font-11">Free Ship</span>
                             @endif

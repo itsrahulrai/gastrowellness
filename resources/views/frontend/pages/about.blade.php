@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'About Us - Gastro Wellness Pvt. Ltd.')
+@section('meta_description', 'Gastro Wellness Pvt. Ltd. brings 22+ years of clinical excellence from Centre for Piles and Fistula (CPF) with doctor-formulated Ayurvedic care.')
 
 @push('styles')
 <style>
@@ -308,7 +309,7 @@
             <div class="row align-items-center">
                 <div class="col-md-6">
                     <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill font-12 fw-bold mb-1 mb-md-2">Our Healthcare Journey</span>
-                    <h2 class="fw-bold mb-1 banner-page-title" style="color: var(--kpv-dark);">About Gastro Wellness</h2>
+                    <h1 class="fw-bold mb-1 banner-page-title" style="color: var(--kpv-dark); font-size: clamp(1.5rem, 2.5vw, 2rem); line-height: 1.25;">About Gastro Wellness</h1>
                     <p class="font-13 font-md-14 m-0" style="color: #1E293B; font-weight: 450; line-height: 1.6;">22+ Years of Clinical Excellence in Digestive, Liver & Anorectal Health.</p>
                 </div>
                 <div class="col-md-6 text-md-end mt-2 mt-md-0 pe-lg-5">

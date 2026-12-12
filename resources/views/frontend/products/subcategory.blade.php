@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', $subcategory->name . ' - ' . $category->name . ' Ayurvedic Care')
-@section('meta_description', 'Doctor-verified Ayurvedic treatments for ' . $subcategory->name . ' under ' . $category->name . ' at GastroWellness.')
+@section('title', $subcategory->name . ' - ' . $category->name . ' Care')
+@section('meta_description', 'Explore doctor-verified Ayurvedic herbal treatments for ' . $subcategory->name . ' under ' . $category->name . ' at GastroWellness. Safe, natural & effective care.')
 
 @section('content')
 
@@ -90,43 +90,6 @@
                                     </div>
                                 </div>
                             @endif
-
-                            <hr class="my-3 opacity-25" style="border-color: #B8DFC7;">
-
-                            {{-- Price Range (&#8377;) --}}
-                            <div class="mb-4">
-                                <h6 class="filter-section-title">Price Range (&#8377;)</h6>
-                                <div class="d-flex align-items-center gap-2">
-                                    <div class="filter-price-group">
-                                        <span class="filter-currency-addon">&#8377;</span>
-                                        <input type="number" name="min_price" class="filter-price-input" placeholder="Min" value="{{ request('min_price') }}">
-                                    </div>
-                                    <span class="text-muted fw-bold font-12">&mdash;</span>
-                                    <div class="filter-price-group">
-                                        <span class="filter-currency-addon">&#8377;</span>
-                                        <input type="number" name="max_price" class="filter-price-input" placeholder="Max" value="{{ request('max_price') }}">
-                                    </div>
-                                </div>
-                            </div>
-
-                            <hr class="my-3 opacity-25" style="border-color: #B8DFC7;">
-
-                            {{-- Availability --}}
-                            <div class="mb-4">
-                                <h6 class="filter-section-title">Availability</h6>
-                                <label class="filter-check-item">
-                                    <input class="filter-check-input" type="checkbox" name="in_stock" value="1" {{ request('in_stock') ? 'checked' : '' }}>
-                                    <span class="filter-check-label">In Stock Only</span>
-                                </label>
-                                <label class="filter-check-item">
-                                    <input class="filter-check-input" type="checkbox" name="on_sale" value="1" {{ request('on_sale') ? 'checked' : '' }}>
-                                    <span class="filter-check-label">Discounted / On Sale</span>
-                                </label>
-                            </div>
-
-                            <button type="submit" class="btn text-white w-100 py-2 font-14 fw-bold rounded-3 shadow-sm" style="background: #087A45; border: 1px solid #064E3B;">
-                                Apply Filters
-                            </button>
                         </form>
                     </div>
                 </div>
@@ -262,39 +225,6 @@
                     </div>
                 @endif
 
-                <hr class="my-3 opacity-25" style="border-color: #B8DFC7;">
-
-                {{-- Price Range (&#8377;) --}}
-                <div class="mb-4">
-                    <h6 class="filter-section-title">Price Range (&#8377;)</h6>
-                    <div class="d-flex align-items-center gap-2">
-                        <div class="filter-price-group">
-                            <span class="filter-currency-addon">&#8377;</span>
-                            <input type="number" name="min_price" class="filter-price-input" placeholder="Min" value="{{ request('min_price') }}">
-                        </div>
-                        <span class="text-muted fw-bold font-12">&mdash;</span>
-                        <div class="filter-price-group">
-                            <span class="filter-currency-addon">&#8377;</span>
-                            <input type="number" name="max_price" class="filter-price-input" placeholder="Max" value="{{ request('max_price') }}">
-                        </div>
-                    </div>
-                </div>
-
-                <hr class="my-3 opacity-25" style="border-color: #B8DFC7;">
-
-                {{-- Availability --}}
-                <div class="mb-4">
-                    <h6 class="filter-section-title">Availability</h6>
-                    <label class="filter-check-item">
-                        <input class="filter-check-input" type="checkbox" name="in_stock" value="1" {{ request('in_stock') ? 'checked' : '' }}>
-                        <span class="filter-check-label">In Stock Only</span>
-                    </label>
-                    <label class="filter-check-item">
-                        <input class="filter-check-input" type="checkbox" name="on_sale" value="1" {{ request('on_sale') ? 'checked' : '' }}>
-                        <span class="filter-check-label">Discounted / On Sale</span>
-                    </label>
-                </div>
-
                 {{-- Hidden sort field so sort doesn't reset when submitting filters --}}
                 <input type="hidden" name="sort" value="{{ request('sort', 'latest') }}">
             </form>
@@ -303,9 +233,6 @@
             <a href="{{ route('shop.subcategory', ['categorySlug' => $category->slug, 'subcategorySlug' => $subcategory->slug]) }}" class="btn btn-outline-secondary flex-grow-1 py-2 font-14 fw-bold rounded-3">
                 Reset
             </a>
-            <button type="submit" form="mobile-filter-form" class="btn text-white flex-grow-1 py-2 font-14 fw-bold rounded-3 shadow-sm" style="background: #087A45; border: 1px solid #064E3B;">
-                Apply Filters
-            </button>
         </div>
     </div>
 

@@ -72,8 +72,12 @@
       
 
         <div class="sidebar-section">Sales</div>
-        <a href="{{ route('admin.orders.index') }}" class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}">
-            <i class="bi bi-receipt"></i> Orders
+        @php
+            $newOrdersCount = \App\Models\Order::whereIn('status', ['pending', 'confirmed'])->count();
+        @endphp
+        <a href="{{ route('admin.orders.index') }}" class="nav-link d-flex align-items-center justify-content-between {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}">
+            <span><i class="bi bi-receipt"></i> Orders</span>
+            <span class="badge rounded-pill bg-danger {{ $newOrdersCount > 0 ? '' : 'd-none' }}" id="admin-orders-badge" style="font-size:11px;">{{ $newOrdersCount }}</span>
         </a>
         <a href="{{ route('admin.customers.index') }}" class="nav-link {{ request()->routeIs('admin.customers.*') ? 'active' : '' }}">
             <i class="bi bi-people"></i> Customers
@@ -114,11 +118,11 @@
 <div class="sidebar-section">Settings</div>
 
 <div class="nav-item">
-    <a class="nav-link d-flex justify-content-between align-items-center {{ request()->routeIs('admin.settings.*') || request()->routeIs('admin.pages.*') ? 'active' : '' }}"
+    <a class="nav-link d-flex justify-content-between align-items-center {{ request()->routeIs('admin.settings.*') || request()->routeIs('admin.pages.*') || request()->routeIs('admin.seo.*') ? 'active' : '' }}"
        data-bs-toggle="collapse"
        href="#settingsMenu"
        role="button"
-       aria-expanded="{{ request()->routeIs('admin.settings.*') || request()->routeIs('admin.pages.*') ? 'true' : 'false' }}"
+       aria-expanded="{{ request()->routeIs('admin.settings.*') || request()->routeIs('admin.pages.*') || request()->routeIs('admin.seo.*') ? 'true' : 'false' }}"
        aria-controls="settingsMenu">
         <span>
             <i class="bi bi-gear"></i> Settings
@@ -126,8 +130,13 @@
         <i class="bi bi-chevron-down"></i>
     </a>
 
-    <div class="collapse {{ request()->routeIs('admin.settings.*') || request()->routeIs('admin.pages.*') ? 'show' : '' }}"
+    <div class="collapse {{ request()->routeIs('admin.settings.*') || request()->routeIs('admin.pages.*') || request()->routeIs('admin.seo.*') ? 'show' : '' }}"
          id="settingsMenu">
+
+        <a href="{{ route('admin.seo.index') }}"
+           class="nav-link ms-3 {{ request()->routeIs('admin.seo.*') ? 'active' : '' }}">
+            <i class="bi bi-search-heart"></i> SEO Manager
+        </a>
 
         <a href="{{ route('admin.settings.general') }}"
            class="nav-link ms-3 {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
@@ -178,6 +187,9 @@
             <h6 class="mb-0 fw-700">@yield('title', 'Dashboard')</h6>
         </div>
         <div class="d-flex align-items-center gap-3">
+            <a href="{{ route('admin.orders.index') }}" id="admin-topbar-orders-link" class="badge bg-danger text-white text-decoration-none py-2 px-2 {{ $newOrdersCount > 0 ? '' : 'd-none' }}">
+                <i class="bi bi-bell-fill me-1"></i><span id="admin-topbar-orders-count">{{ $newOrdersCount }}</span> New Order(s)
+            </a>
             @if($lowStock = \App\Models\Product::where('manage_stock',true)->whereColumn('stock','<=','low_stock_threshold')->where('stock','>',0)->count())
             <span class="badge bg-warning text-dark"><i class="bi bi-exclamation-triangle me-1"></i>{{ $lowStock }} Low Stock</span>
             @endif

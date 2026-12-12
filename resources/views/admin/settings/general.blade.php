@@ -126,6 +126,22 @@
                                         <input type="file" name="site_favicon" class="form-control">
                                     </div>
 
+                                    <div class="col-md-6">
+                                        <label class="form-label">Amazon Store / Product Link</label>
+                                        <input type="url" name="amazon_url"
+                                            value="{{ $settings['amazon_url'] ?? '' }}"
+                                            placeholder="https://www.amazon.in/..."
+                                            class="form-control">
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">Flipkart Store / Product Link</label>
+                                        <input type="url" name="flipkart_url"
+                                            value="{{ $settings['flipkart_url'] ?? '' }}"
+                                            placeholder="https://www.flipkart.com/..."
+                                            class="form-control">
+                                    </div>
+
                                 </div>
                             </div>
                         </div>

@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'My Account Dashboard - ' . setting('site_name', 'GastroWellness'))
+@section('meta_robots', 'noindex, nofollow')
 
 @push('styles')
 <style>
@@ -564,7 +565,8 @@
                                             <div class="font-12 text-muted text-truncate">
                                                 <span>{{ $order->created_at->format('d M Y, h:i A') }}</span>
                                                 <span class="mx-1">&bull;</span>
-                                                <span>{{ $order->items->count() }} {{ Str::plural('item', $order->items->count()) }}</span>
+                                                @php $totalQty = $order->items->sum('quantity'); @endphp
+                                                <span>{{ $totalQty }} {{ Str::plural('item', $totalQty) }}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -582,11 +584,11 @@
                                     <div class="d-flex align-items-center justify-content-between justify-content-md-end gap-3">
                                         <div class="text-md-end">
                                             <div class="fw-bold font-15" style="color: #053D2E;">
-                                                ₹ {{ number_format($order->total, 2) }}
+                                                ₹ {{ money_num($order->total) }}
                                             </div>
                                             <div class="font-11 text-muted">
                                                 @if($order->shipping_charge > 0)
-                                                    <span>Incl. ₹{{ number_format($order->shipping_charge, 2) }} shipping</span>
+                                                    <span>Incl. ₹{{ money_num($order->shipping_charge) }} shipping</span>
                                                 @else
                                                     <span class="text-success fw-semibold"><i class="fa-solid fa-truck-fast me-1 font-10"></i>Free Delivery</span>
                                                 @endif

@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Order Confirmed - GastroWellness')
+@section('meta_robots', 'noindex, nofollow')
 
 @section('content')
 
@@ -16,7 +17,7 @@
                                 <i class="fa-solid fa-check text-success fs-2"></i>
                             </div>
                             <h3 class="fw-bold text-white mb-2">Order Confirmed!</h3>
-                            <p class="text-white-50 font-14 mb-0">Thank you for your trust. Your Ayurvedic remedies are being prepared for dispatch.</p>
+                            <p class="text-white font-14 mb-0">Thank you for your trust. Your Ayurvedic remedies are being prepared for dispatch.</p>
                         </div>
 
                         {{-- Body Details --}}
@@ -46,19 +47,19 @@
                                 {{-- Financial Breakdown --}}
                                 <div class="pt-3 border-top mt-2">
                                     <div class="d-flex justify-content-between align-items-center mb-2 font-14">
-                                        <span class="text-muted">Items Subtotal</span>
-                                        <span class="fw-semibold text-dark">{{ money($order->subtotal) }}</span>
+                                        <span class="text-dark fw-semibold">Items Subtotal</span>
+                                        <span class="fw-bold text-dark">{{ money($order->subtotal) }}</span>
                                     </div>
                                     @if($order->discount_amount > 0)
                                         <div class="d-flex justify-content-between align-items-center mb-2 font-14 text-success">
-                                            <span>Discount {{ $order->coupon_code ? '(' . $order->coupon_code . ')' : '' }}</span>
+                                            <span class="fw-semibold">Discount {{ $order->coupon_code ? '(' . $order->coupon_code . ')' : '' }}</span>
                                             <span class="fw-bold">- {{ money($order->discount_amount) }}</span>
                                         </div>
                                     @endif
                                     <div class="d-flex justify-content-between align-items-center mb-2 font-14">
-                                        <span class="text-muted">Shipping & Delivery</span>
+                                        <span class="text-dark fw-semibold">Shipping & Delivery</span>
                                         @if($order->shipping_charge > 0)
-                                            <span class="fw-semibold text-dark">{{ money($order->shipping_charge) }}</span>
+                                            <span class="fw-bold text-dark">{{ money($order->shipping_charge) }}</span>
                                         @else
                                             <span class="text-success fw-bold"><i class="fa-solid fa-truck-fast me-1"></i> FREE</span>
                                         @endif
@@ -72,9 +73,15 @@
 
                             {{-- Action Buttons --}}
                             <div class="d-flex flex-column gap-2 text-center">
-                                <a href="{{ route('account.orders') }}" class="cus-btn py-2">
-                                    <i class="fa-regular fa-box me-2"></i> View My Orders
-                                </a>
+                                @auth
+                                    <a href="{{ route('account.orders') }}" class="cus-btn py-2">
+                                        <i class="fa-regular fa-box me-2"></i> View My Orders
+                                    </a>
+                                @else
+                                    <a href="{{ route('order.track') }}" class="cus-btn py-2">
+                                        <i class="fa-solid fa-truck-fast me-2"></i> Track Your Order
+                                    </a>
+                                @endauth
                                 <a href="{{ route('shop') }}" class="cus-btn-2 py-2">
                                     Continue Shopping
                                 </a>
@@ -88,4 +95,19 @@
         </div>
     </section>
 
+@push('scripts')
+<script>
+    // Trigger background email queue silently after Order Confirmed page renders
+    document.addEventListener('DOMContentLoaded', function () {
+        fetch('{{ route("queue.process") }}', {
+            method: 'POST',
+            keepalive: true,
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'Accept': 'application/json'
+            }
+        }).catch(function () {});
+    });
+</script>
+@endpush
 @endsection

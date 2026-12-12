@@ -21,15 +21,18 @@ class Order extends Model
         'subtotal', 'shipping_charge', 'tax_amount', 'discount_amount', 'total',
         'coupon_code', 'status', 'payment_method', 'payment_status',
         'notes', 'tracking_number', 'shipping_partner', 'delivered_at',
+        'shiprocket_order_id', 'shiprocket_shipment_id', 'shiprocket_awb',
+        'shiprocket_courier_name', 'shiprocket_status', 'shiprocket_response',
     ];
 
     protected $casts = [
-        'subtotal'        => 'decimal:2',
-        'shipping_charge' => 'decimal:2',
-        'tax_amount'      => 'decimal:2',
-        'discount_amount' => 'decimal:2',
-        'total'           => 'decimal:2',
-        'delivered_at'    => 'datetime',
+        'subtotal'            => 'decimal:2',
+        'shipping_charge'     => 'decimal:2',
+        'tax_amount'          => 'decimal:2',
+        'discount_amount'     => 'decimal:2',
+        'total'               => 'decimal:2',
+        'delivered_at'        => 'datetime',
+        'shiprocket_response' => 'array',
     ];
 
     public function user(): BelongsTo      { return $this->belongsTo(User::class); }

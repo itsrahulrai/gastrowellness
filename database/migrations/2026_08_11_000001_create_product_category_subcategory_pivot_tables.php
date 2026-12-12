@@ -8,22 +8,26 @@ return new class extends Migration {
     public function up(): void
     {
         // Pivot table: a product can belong to many categories, a category can have many products
-        Schema::create('product_category', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('product_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('category_id')->constrained()->cascadeOnDelete();
-            $table->timestamps();
-            $table->unique(['product_id', 'category_id']);
-        });
+        if (!Schema::hasTable('product_category')) {
+            Schema::create('product_category', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('product_id')->constrained()->cascadeOnDelete();
+                $table->foreignId('category_id')->constrained()->cascadeOnDelete();
+                $table->timestamps();
+                $table->unique(['product_id', 'category_id']);
+            });
+        }
 
         // Pivot table: a product can belong to many subcategories, a subcategory can have many products
-        Schema::create('product_subcategory', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('product_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('subcategory_id')->constrained()->cascadeOnDelete();
-            $table->timestamps();
-            $table->unique(['product_id', 'subcategory_id']);
-        });
+        if (!Schema::hasTable('product_subcategory')) {
+            Schema::create('product_subcategory', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('product_id')->constrained()->cascadeOnDelete();
+                $table->foreignId('subcategory_id')->constrained()->cascadeOnDelete();
+                $table->timestamps();
+                $table->unique(['product_id', 'subcategory_id']);
+            });
+        }
 
         // Backfill pivot tables from the existing single category_id / subcategory_id
         // columns so every product that already had a category/subcategory keeps it

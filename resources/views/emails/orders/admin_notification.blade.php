@@ -44,7 +44,7 @@
     </div>
 
     <p style="margin:0 0 16px; font-size:15px;">
-      Hello Admin, a new order <strong>#{{ $order->order_number }}</strong> has just been placed. Here are the order and customer details:
+      Hello Gastrowellness, a new order <strong>#{{ $order->order_number }}</strong> has just been placed. Here are the order and customer details:
     </p>
 
     {{-- Order Meta Info --}}
@@ -133,16 +133,27 @@
       </thead>
       <tbody>
         @foreach($order->items as $item)
+        @php
+          $unitPrice = ($item->sale_price && $item->sale_price > 0)
+              ? (float) $item->sale_price
+              : (($item->total && $item->quantity) ? ((float) $item->total / (int) $item->quantity) : (float) $item->price);
+          $hasDiscount = (float) $item->price > $unitPrice;
+        @endphp
         <tr>
           <td>
             <strong>{{ $item->product_name ?? $item->product->name ?? 'Product' }}</strong>
-            @if($item->variant_name)
-              <div style="font-size:12px;color:#64748b;">Variant: {{ $item->variant_name }}</div>
+            @if($item->variant_label ?? $item->variant_name ?? null)
+              <div style="font-size:12px;color:#64748b;">Variant: {{ $item->variant_label ?? $item->variant_name }}</div>
             @endif
           </td>
           <td style="text-align:center;">{{ $item->quantity }}</td>
-          <td style="text-align:right;">₹{{ number_format($item->price, 2) }}</td>
-          <td style="text-align:right;font-weight:600;">₹{{ number_format($item->total, 2) }}</td>
+          <td style="text-align:right;">
+            <strong>₹{{ money_num($unitPrice) }}</strong>
+            @if($hasDiscount)
+              <br><span style="font-size:11px;color:#94a3b8;text-decoration:line-through;">₹{{ money_num($item->price) }}</span>
+            @endif
+          </td>
+          <td style="text-align:right;font-weight:700;color:#0f172a;">₹{{ money_num($item->total) }}</td>
         </tr>
         @endforeach
       </tbody>
@@ -153,18 +164,18 @@
       <table class="totals-table">
         <tr>
           <td class="label">Subtotal</td>
-          <td class="val">₹{{ number_format($order->subtotal, 2) }}</td>
+          <td class="val">₹{{ money_num($order->subtotal) }}</td>
         </tr>
         @if($order->discount_amount > 0)
         <tr>
           <td class="label">Discount ({{ $order->coupon_code }})</td>
-          <td class="val" style="color:#059669;">- ₹{{ number_format($order->discount_amount, 2) }}</td>
+          <td class="val" style="color:#059669;">- ₹{{ money_num($order->discount_amount) }}</td>
         </tr>
         @endif
         @if($order->shipping_charge > 0)
         <tr>
           <td class="label">Shipping Charge</td>
-          <td class="val">₹{{ number_format($order->shipping_charge, 2) }}</td>
+          <td class="val">₹{{ money_num($order->shipping_charge) }}</td>
         </tr>
         @else
         <tr>
@@ -175,12 +186,12 @@
         @if($order->tax_amount > 0)
         <tr>
           <td class="label">Tax (GST)</td>
-          <td class="val">₹{{ number_format($order->tax_amount, 2) }}</td>
+          <td class="val">₹{{ money_num($order->tax_amount) }}</td>
         </tr>
         @endif
         <tr class="grand-total">
           <td class="label">Total Amount</td>
-          <td class="val">₹{{ number_format($order->total, 2) }}</td>
+          <td class="val">₹{{ money_num($order->total) }}</td>
         </tr>
       </table>
     </div>

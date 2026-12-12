@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Register')
+@section('meta_robots', 'noindex, nofollow')
 @section('content')
     <div class="login-page">
         <div class="container">
@@ -32,6 +33,9 @@
                                 <div class="login-input-wrap">
                                     <i class="bi bi-person"></i>
                                     <input type="text" name="name" value="{{ old('name') }}" required
+                                        pattern="[a-zA-Z\s.\-']{2,100}"
+                                        title="Please enter a valid name using letters only"
+                                        oninput="this.value = this.value.replace(/[^a-zA-Z\s.\-']/g, '');"
                                         placeholder="Enter full name" class="form-control login-input">
                                 </div>
                             </div>
@@ -43,6 +47,8 @@
                                 <div class="login-input-wrap">
                                     <i class="bi bi-envelope"></i>
                                     <input type="email" name="email" value="{{ old('email') }}" required
+                                        pattern="[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,10}"
+                                        title="Please enter a valid email address (e.g. name@gmail.com)"
                                         placeholder="Enter email" class="form-control login-input">
                                 </div>
                             </div>

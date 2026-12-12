@@ -23,7 +23,7 @@
             <div class="d-flex justify-content-between align-items-start">
                 <div>
                     <div class="stat-label">Total Orders</div>
-                    <div class="stat-value">{{ number_format($totalOrders) }}</div>
+                    <div class="stat-value">{{ money_num($totalOrders) }}</div>
                     <small class="text-warning">{{ $pendingOrders }} pending</small>
                 </div>
                 <div class="stat-icon" style="background:#fff3e0;color:#f57c00;">
@@ -114,10 +114,10 @@
                             <td><strong>#{{ $order->order_number }}</strong></td>
                             <td>{{ $order->user->name ?? 'N/A' }}</td>
                             <td>
-                                <strong>₹{{ number_format($order->total, 2) }}</strong>
+                                <strong>₹{{ number_format($order->total) }}</strong>
                                 <div style="font-size:.70rem;color:#6c757d;">
                                     @if($order->shipping_charge > 0)
-                                        +₹{{ number_format($order->shipping_charge, 2) }} ship
+                                        +₹{{ money_num($order->shipping_charge) }} ship
                                     @else
                                         <span class="text-success">Free Ship</span>
                                     @endif

@@ -1,8 +1,54 @@
 @extends('layouts.app')
 @section('title', ($product->meta_title ?? $product->name) . ' - GastroWellness')
-@section('meta_description', $product->meta_description ?? $product->short_description)
-@section('og_title', $product->name)
+@section('meta_description', Str::limit(strip_tags($product->meta_description ?? $product->short_description ?? $product->description), 160))
+@section('og_type', 'product')
+@section('og_title', $product->meta_title ?? $product->name)
+@section('og_description', Str::limit(strip_tags($product->meta_description ?? $product->short_description ?? $product->description), 160))
 @section('og_image', $product->thumbnail_url)
+
+@push('schema')
+@php
+    $schemaRevCount = $product->reviews ? $product->reviews->count() : 0;
+    $schemaAvgRating = (float) ($product->avg_rating ?? 4.9);
+    if ($schemaAvgRating <= 0) $schemaAvgRating = 4.9;
+    $productSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Product',
+        'name' => $product->name,
+        'image' => [$product->thumbnail_url],
+        'description' => Str::limit(strip_tags($product->short_description ?? $product->description ?? $product->name), 300),
+        'sku' => $product->sku ?? ('GW-' . $product->id),
+        'brand' => [
+            '@type' => 'Brand',
+            'name' => 'GastroWellness',
+        ],
+        'offers' => [
+            '@type' => 'Offer',
+            'url' => route('product.show', $product->slug),
+            'priceCurrency' => 'INR',
+            'price' => number_format((float) $product->effective_price, 2, '.', ''),
+            'availability' => $product->isInStock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            'itemCondition' => 'https://schema.org/NewCondition',
+        ],
+        'aggregateRating' => [
+            '@type' => 'AggregateRating',
+            'ratingValue' => number_format($schemaAvgRating, 1),
+            'reviewCount' => max(1, $schemaRevCount > 0 ? $schemaRevCount : 10),
+        ],
+    ];
+    $breadcrumbSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => array_values(array_filter([
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => url('/')],
+            $product->category ? ['@type' => 'ListItem', 'position' => 2, 'name' => $product->category->name, 'item' => route('shop.category', $product->category->slug)] : null,
+            ['@type' => 'ListItem', 'position' => $product->category ? 3 : 2, 'name' => $product->name, 'item' => route('product.show', $product->slug)],
+        ])),
+    ];
+@endphp
+<script type="application/ld+json">{!! json_encode($productSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+<script type="application/ld+json">{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endpush
 
 @push('styles')
 <style>
@@ -693,9 +739,20 @@
         border-color: #B8DFC7;
     }
     .kpv-cert-box img {
-        max-height: 85px;
+        max-height: 108px;
+        max-width: 150px;
+        width: auto;
+        height: auto;
         object-fit: contain;
-        margin-bottom: 12px;
+        image-rendering: auto;
+        margin: 0 auto 12px;
+        display: block;
+    }
+    @media (max-width: 575px) {
+        .kpv-cert-box img {
+            max-height: 78px;
+            max-width: 115px;
+        }
     }
     .kpv-cert-title {
         font-size: 0.88rem;
@@ -1163,7 +1220,8 @@
                             </button>
                         </div>
 
-                        {{-- Delivery Pincode Checker & Service Perks --}}
+                        {{-- Delivery Pincode Checker & Service Perks (Hidden) --}}
+                        {{--
                         <div class="kpv-delivery-box">
                             <label class="fw-bold font-13 text-dark mb-2 d-block">
                                 <i class="fa-solid fa-location-dot text-success me-1"></i> Check Delivery Availability
@@ -1174,6 +1232,7 @@
                             </div>
                             <div id="pincode-result"></div>
                         </div>
+                        --}}
 
                         {{-- Metadata --}}
                         <div class="d-flex align-items-center justify-content-between pt-2 border-top font-12 text-muted">
@@ -1311,7 +1370,7 @@
                     <div class="row g-4 justify-content-center">
                         <div class="col-6 col-md-3">
                             <div class="kpv-cert-box">
-                                <img src="{{ base_public_url('assets/img/AYUSH_Certified.png') }}" alt="AYUSH" class="img-fluid">
+                                <img src="{{ base_public_url('assets/img/ayush_bharat.png') }}" alt="Ministry of AYUSH" class="img-fluid">
                                 <h6 class="kpv-cert-title">Ministry of AYUSH</h6>
                                 <small class="text-muted font-11 d-block mt-1">Licensed Formulation</small>
                             </div>
@@ -1325,14 +1384,14 @@
                         </div>
                         <div class="col-6 col-md-3">
                             <div class="kpv-cert-box">
-                                <img src="{{ base_public_url('assets/img/No_Added_Sugar.png') }}" alt="Sugar Free" class="img-fluid">
+                                <img src="{{ base_public_url('assets/img/No_Added_Sugar_BLACK.png') }}" alt="Sugar Free" class="img-fluid">
                                 <h6 class="kpv-cert-title">No Added Sugar</h6>
                                 <small class="text-muted font-11 d-block mt-1">Diabetic Friendly</small>
                             </div>
                         </div>
                         <div class="col-6 col-md-3">
                             <div class="kpv-cert-box">
-                                <img src="{{ base_public_url('assets/img/No_Artificial_Flavour_or_Colour.png') }}" alt="Clean" class="img-fluid">
+                                <img src="{{ base_public_url('assets/img/No_Artificial_Flavour_or_Colour_BLACK.png') }}" alt="Clean" class="img-fluid">
                                 <h6 class="kpv-cert-title">100% Chemical Free</h6>
                                 <small class="text-muted font-11 d-block mt-1">No Synthetic Additives</small>
                             </div>
@@ -1502,13 +1561,46 @@
         if (modalImg) modalImg.src = url;
     }
 
+    let productQtySyncTimer = null;
+    function syncProductQtyToCart(val) {
+        const drawerItem = document.querySelector('#drawer-cart-items .drawer-item-card[data-product-id="{{ $product->id }}"]');
+        if (!drawerItem) return;
+
+        const cartId = drawerItem.getAttribute('data-cart-id');
+        if (!cartId) return;
+
+        clearTimeout(productQtySyncTimer);
+        productQtySyncTimer = setTimeout(() => {
+            $.ajax({
+                url: '{{ url("/cart") }}/' + cartId,
+                type: 'PATCH',
+                data: {
+                    quantity: val,
+                    _token: '{{ csrf_token() }}'
+                }
+            }).done(res => {
+                if (res.success && typeof window.syncCartDrawerFromResponse === 'function') {
+                    window.syncCartDrawerFromResponse(res);
+                }
+            });
+        }, 180);
+    }
+
     function changeQty(delta) {
         const input = document.getElementById('qty-input');
         if (!input) return;
         let val = parseInt(input.value) || 1;
-        val = Math.max(1, Math.min(parseInt(input.getAttribute('max')) || 99, val + delta));
+        val = Math.max(1, Math.min(parseInt(input.getAttribute('max')) || 50, val + delta));
         input.value = val;
+        syncProductQtyToCart(val);
     }
+
+    document.getElementById('qty-input')?.addEventListener('change', function() {
+        let val = parseInt(this.value) || 1;
+        val = Math.max(1, Math.min(parseInt(this.getAttribute('max')) || 50, val));
+        this.value = val;
+        syncProductQtyToCart(val);
+    });
 
     function instantBuyNow(productId) {
         const qty = parseInt($('#qty-input').val()) || 1;

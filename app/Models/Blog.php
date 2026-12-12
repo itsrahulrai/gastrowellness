@@ -24,10 +24,32 @@ class Blog extends Model
 
     public function admin(): BelongsTo        { return $this->belongsTo(Admin::class); }
     public function blogCategory(): BelongsTo { return $this->belongsTo(BlogCategory::class); }
+    public function category(): BelongsTo     { return $this->belongsTo(BlogCategory::class, 'blog_category_id'); }
 
     public function getThumbnailUrlAttribute(): string
     {
-        return $this->thumbnail ? asset('public/storage/' . $this->thumbnail) : asset('images/no-image.png');
+        if ($this->thumbnail) {
+            if (str_starts_with($this->thumbnail, 'template/')) {
+                return base_public_url($this->thumbnail);
+            }
+            if (str_starts_with($this->thumbnail, 'http://') || str_starts_with($this->thumbnail, 'https://')) {
+                return $this->thumbnail;
+            }
+            return asset('public/storage/' . $this->thumbnail);
+        }
+        return base_public_url('template/media/blogs/1.png');
+    }
+
+    public function getImageUrlAttribute(): string
+    {
+        return $this->thumbnail_url;
+    }
+
+    public function getReadTimeAttribute(): string
+    {
+        $words = str_word_count(strip_tags($this->body ?? $this->excerpt ?? ''));
+        $minutes = max(1, (int) ceil($words / 180));
+        return "{$minutes} min read";
     }
 
     public function scopePublished($q) { return $q->where('status', 'published'); }

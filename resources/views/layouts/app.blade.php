@@ -6,15 +6,101 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', config('app.name', 'GastroWellness')) - {{ setting('site_tagline', 'Ayurvedic & Gastro Health Solutions') }}</title>
-    <meta name="description" content="@yield('meta_description', setting('meta_description', 'Premium Ayurvedic gastro wellness solutions formulated for digestive health and holistic well-being.'))">
-    <meta name="keywords" content="@yield('meta_keywords', setting('meta_keywords', 'ayurveda, gastro care, wellness, herbal, digestive health'))">
+    @php
+        $seoRouteMap = [
+            'home'        => 'home',
+            'shop'        => 'shop',
+            'blog.index'  => 'blog',
+            'about'       => 'about',
+            'profile'     => 'profile',
+            'contact'     => 'contact',
+            'faq'         => 'faq',
+            'order.track' => 'order.track',
+        ];
+        $currentRouteName = request()->route()?->getName();
+        $matchedSeoKey    = $seoRouteMap[$currentRouteName] ?? null;
+        $seoPageData      = null;
+        if ($matchedSeoKey) {
+            try {
+                $seoPageData = \App\Models\SeoPage::cachedMap()[$matchedSeoKey] ?? null;
+            } catch (\Throwable $e) {
+                $seoPageData = null;
+            }
+        }
 
-    <meta property="og:title" content="@yield('og_title', config('app.name'))">
-    <meta property="og:description" content="@yield('og_description', '')">
-    <meta property="og:image" content="@yield('og_image', asset('images/og-default.jpg'))">
-    <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:type" content="website">
+        $rawSeoTitle = !empty($seoPageData['meta_title'])
+            ? $seoPageData['meta_title']
+            : View::getSection('title', setting('meta_title', 'GastroWellness - Ayurvedic & Gastro Healthcare'));
+        $rawSeoTitle = trim(html_entity_decode($rawSeoTitle, ENT_QUOTES, 'UTF-8'));
+        $seoTitle = \Illuminate\Support\Str::limit($rawSeoTitle, 60, '');
+
+        $rawSeoDesc = !empty($seoPageData['meta_description'])
+            ? $seoPageData['meta_description']
+            : View::getSection('meta_description', setting('meta_description', 'Premium Ayurvedic gastro wellness solutions formulated by CPF doctors for piles, fissure, fistula, liver & digestive health.'));
+        $rawSeoDesc = trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode($rawSeoDesc, ENT_QUOTES, 'UTF-8'))));
+        $seoDesc = \Illuminate\Support\Str::limit($rawSeoDesc, 158, '...');
+
+        $seoKeywords = !empty($seoPageData['meta_keywords'])
+            ? $seoPageData['meta_keywords']
+            : View::getSection('meta_keywords', setting('meta_keywords', 'ayurveda, gastro care, piles treatment, fissure, fistula, liver detox, digestive health, gastrowellness'));
+
+        $seoRobots = !empty($seoPageData['meta_robots'])
+            ? $seoPageData['meta_robots']
+            : View::getSection('meta_robots', setting('meta_robots', 'index, follow'));
+    @endphp
+    <title>{{ $seoTitle }}</title>
+    <meta name="description" content="{{ $seoDesc }}">
+    <meta name="keywords" content="{{ $seoKeywords }}">
+    <meta name="author" content="GastroWellness">
+    <meta name="publisher" content="GastroWellness">
+    <meta name="robots" content="{{ $seoRobots }}">
+    <link rel="canonical" href="@yield('canonical_url', url()->current())">
+
+    {{-- OpenGraph & Social Sharing --}}
+    <meta property="og:site_name" content="{{ setting('site_name', 'GastroWellness') }}">
+    <meta property="og:locale" content="en_IN">
+    <meta property="og:title" content="@yield('og_title', $seoTitle)">
+    <meta property="og:description" content="@yield('og_description', $seoDesc)">
+    <meta property="og:image" content="@yield('og_image', setting('site_logo') ? asset('public/storage/' . setting('site_logo')) : base_public_url('template/media/logo.png'))">
+    <meta property="og:url" content="@yield('canonical_url', url()->current())">
+    <meta property="og:type" content="@yield('og_type', 'website')">
+
+    {{-- Twitter Card --}}
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="@yield('og_title', $seoTitle)">
+    <meta name="twitter:description" content="@yield('og_description', $seoDesc)">
+    <meta name="twitter:image" content="@yield('og_image', setting('site_logo') ? asset('public/storage/' . setting('site_logo')) : base_public_url('template/media/logo.png'))">
+
+    {{-- Global Organization & WebSite JSON-LD Schema --}}
+    @php
+        $seoOrgSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'MedicalOrganization',
+            'name' => setting('site_name', 'GastroWellness'),
+            'url' => url('/'),
+            'logo' => setting('site_logo') ? asset('public/storage/' . setting('site_logo')) : base_public_url('template/media/logo.png'),
+            'telephone' => setting('site_phone', '+91-9090700370'),
+            'email' => setting('site_email', 'gastrowellness1234@gmail.com'),
+            'address' => [
+                '@type' => 'PostalAddress',
+                'addressCountry' => 'IN',
+            ],
+        ];
+        $seoWebSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'WebSite',
+            'name' => setting('site_name', 'GastroWellness'),
+            'url' => url('/'),
+            'potentialAction' => [
+                '@type' => 'SearchAction',
+                'target' => url('/search') . '?q={search_term_string}',
+                'query-input' => 'required name=search_term_string',
+            ],
+        ];
+    @endphp
+    <script type="application/ld+json">{!! json_encode($seoOrgSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    <script type="application/ld+json">{!! json_encode($seoWebSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    @stack('schema')
 
     {{-- Favicon --}}
     <link rel="shortcut icon" type="image/x-icon" href="{{ setting('site_favicon') ? asset('public/storage/' . setting('site_favicon')) : base_public_url('template/media/favicon.png') }}">
@@ -42,6 +128,31 @@
     <link rel="stylesheet" href="{{ base_public_url('template/css/vendor/slick-animation.css') }}" media="print" onload="this.media='all'">
 
     @stack('styles')
+    
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NHXKMG64"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '2700632430354839');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=2700632430354839&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
 </head>
 
 <body class="tt-smooth-scroll">
@@ -82,47 +193,91 @@
             }
         @endphp
 
-        @if($activeCoupons->isNotEmpty())
-            <div class="kpv-exact-topbar" id="topAnnouncement">
-                <div class="topbar-rotator-wrap w-100 d-flex justify-content-center align-items-center position-relative">
-                    @foreach($activeCoupons as $idx => $coupon)
-                        @php
-                            $val = (float) $coupon->value;
-                            $formattedVal = ($val == (int)$val) ? (int)$val : rtrim(rtrim(number_format($val, 2), '0'), '.');
-                            $discountLabel = ($coupon->type === 'percentage') 
-                                ? "EXTRA {$formattedVal}% OFF" 
-                                : "FLAT ₹{$formattedVal} OFF";
+        {{-- TOP ANNOUNCEMENT & UTILITY STRIP --}}
+        @php
+            $hasActiveCoupons = $activeCoupons->isNotEmpty();
+            $phoneNum = setting('site_phone', '+91-9090700370');
+            $cleanPhone = preg_replace('/[^0-9+]/', '', $phoneNum);
+            $cleanWa = preg_replace('/[^0-9]/', '', $phoneNum);
+        @endphp
 
-                            if ($coupon->min_order_amount > 0) {
-                                $conditionLabel = 'ON ORDERS ABOVE ₹' . number_format($coupon->min_order_amount);
-                            } elseif (!empty($coupon->description) && strtoupper(trim($coupon->description)) !== strtoupper(trim($coupon->code))) {
-                                $conditionLabel = strtoupper(trim($coupon->description));
-                            } else {
-                                $conditionLabel = 'ON ALL ORDERS';
-                            }
-                        @endphp
-                        <div class="topbar-center topbar-slide {{ $idx === 0 ? 'active' : '' }}" data-slide-index="{{ $idx }}" style="{{ $idx > 0 ? 'display: none !important;' : '' }}">
-                            <span class="topbar-tag-icon"><i class="fa-solid fa-tag"></i></span>
-                            <span class="topbar-text">
-                                <span class="topbar-offer-badge">{{ $discountLabel }}</span>
-                                <span class="topbar-offer-label d-none d-md-inline">{{ $conditionLabel }}</span>
-                                <span class="topbar-divider">&bull;</span>
-                                <span class="topbar-use-code">USE CODE:</span>
+        <!-- <div class="kpv-exact-topbar" id="topAnnouncement">
+            <div class="container-fluid px-lg-4 px-2">
+                <div class="d-flex align-items-center justify-content-between position-relative">
+                    
+                    {{-- Left: Luxury Phone Number Pill --}}
+                    <div class="topbar-left {{ $hasActiveCoupons ? 'd-none d-md-flex' : 'd-flex' }} align-items-center" style="{{ $hasActiveCoupons ? 'min-width: 210px;' : '' }}">
+                        <a href="tel:{{ $cleanPhone }}" class="topbar-phone-pill" title="Helpline: {{ $phoneNum }}">
+                            <span class="topbar-phone-icon-pod">
+                                <i class="fa-solid fa-phone"></i>
                             </span>
-                            
-                            {{-- Interactive Copyable Coupon Pill --}}
-                            <button type="button" class="topbar-coupon-pill" onclick="copyTopCoupon('{{ $coupon->code }}', this)" title="Click to copy coupon code" aria-label="Copy coupon {{ $coupon->code }}">
-                                <span class="coupon-code-txt">{{ $coupon->code }}</span>
-                                <i class="fa-regular fa-copy coupon-copy-icon"></i>
-                            </button>
+                            <span class="topbar-phone-label d-none d-sm-inline">Helpline:</span>
+                            <span class="topbar-phone-num">{{ $phoneNum }}</span>
+                        </a>
+                    </div>
 
-                            <a href="{{ route('shop') }}" class="topbar-pill-btn d-none d-sm-inline-flex">SHOP NOW</a>
+                    
+                    @if($hasActiveCoupons)
+                        <div class="topbar-rotator-wrap d-flex justify-content-center align-items-center flex-grow-1 text-center">
+                            @foreach($activeCoupons as $idx => $coupon)
+                                @php
+                                    $val = (float) $coupon->value;
+                                    $formattedVal = ($val == (int)$val) ? (int)$val : rtrim(rtrim(number_format($val, 2), '0'), '.');
+                                    $discountLabel = ($coupon->type === 'percentage') 
+                                        ? "EXTRA {$formattedVal}% OFF" 
+                                        : "FLAT ₹{$formattedVal} OFF";
+
+                                    if ($coupon->min_order_amount > 0) {
+                                        $conditionLabel = 'ON ORDERS ABOVE ₹' . number_format($coupon->min_order_amount);
+                                    } elseif (!empty($coupon->description) && strtoupper(trim($coupon->description)) !== strtoupper(trim($coupon->code))) {
+                                        $conditionLabel = strtoupper(trim($coupon->description));
+                                    } else {
+                                        $conditionLabel = 'ON ALL ORDERS';
+                                    }
+                                @endphp
+                                <div class="topbar-center topbar-slide {{ $idx === 0 ? 'active' : '' }}" data-slide-index="{{ $idx }}" style="{{ $idx > 0 ? 'display: none !important;' : '' }}">
+                                    <span class="topbar-tag-icon"><i class="fa-solid fa-tag"></i></span>
+                                    <span class="topbar-text">
+                                        <span class="topbar-offer-badge">{{ $discountLabel }}</span>
+                                        <span class="topbar-offer-label d-none d-lg-inline">{{ $conditionLabel }}</span>
+                                        <span class="topbar-divider d-none d-lg-inline">&bull;</span>
+                                        <span class="topbar-use-code">USE CODE:</span>
+                                    </span>
+                                    
+                                    {{-- Interactive Copyable Coupon Pill --}}
+                                    <button type="button" class="topbar-coupon-pill" onclick="copyTopCoupon('{{ $coupon->code }}', this)" title="Click to copy coupon code" aria-label="Copy coupon {{ $coupon->code }}">
+                                        <span class="coupon-code-txt">{{ $coupon->code }}</span>
+                                        <i class="fa-regular fa-copy coupon-copy-icon"></i>
+                                    </button>
+
+                                    <a href="{{ route('shop') }}" class="topbar-pill-btn d-none d-sm-inline-flex">SHOP NOW</a>
+                                </div>
+                            @endforeach
                         </div>
-                    @endforeach
+                    @endif
+
+                   
+                    <div class="topbar-right d-flex align-items-center justify-content-end" style="{{ $hasActiveCoupons ? 'min-width: 210px;' : '' }}">
+                        <div class="topbar-social-icons {{ $hasActiveCoupons ? 'd-none d-md-flex' : 'd-flex' }} align-items-center gap-2">
+                            <span class="topbar-social-label d-none d-xl-inline">Follow:</span>
+                            <a href="{{ setting('social_facebook') ?: 'https://www.facebook.com/CenterForPilesandFistula' }}" target="_blank" rel="noopener noreferrer" class="topbar-social-btn topbar-social-fb" title="Facebook" aria-label="Facebook">
+                                <i class="fa-brands fa-facebook-f"></i>
+                            </a>
+                            <a href="{{ setting('social_instagram') ?: 'https://www.instagram.com/cpf_centreforpiles' }}" target="_blank" rel="noopener noreferrer" class="topbar-social-btn topbar-social-ig" title="Instagram" aria-label="Instagram">
+                                <i class="fa-brands fa-instagram"></i>
+                            </a>
+                            <a href="{{ setting('social_youtube') ?: 'https://www.youtube.com/channel/UCohZYth9o6O_8UBeEagIhFA' }}" target="_blank" rel="noopener noreferrer" class="topbar-social-btn topbar-social-yt" title="YouTube" aria-label="YouTube">
+                                <i class="fa-brands fa-youtube"></i>
+                            </a>
+                            <a href="https://wa.me/{{ $cleanWa }}" target="_blank" rel="noopener noreferrer" class="topbar-social-btn topbar-social-wa" title="WhatsApp" aria-label="WhatsApp">
+                                <i class="fa-brands fa-whatsapp"></i>
+                            </a>
+                        </div>
+                    </div>
+
                 </div>
-                <button type="button" class="topbar-close" onclick="document.getElementById('topAnnouncement').style.display='none';" aria-label="Close Announcement">&times;</button>
             </div>
-        @endif
+        </div> -->
 
         {{-- EXACT KAPIVA MAIN HEADER (From Image 1) --}}
         <header class="kpv-exact-header sticky-top shadow-sm">
@@ -465,10 +620,10 @@
                             <span class="fw-bold font-14 text-nowrap" style="color: #064E3B; white-space: nowrap;">Also available on:</span>
                         </div>
                         <div class="d-flex align-items-center gap-2">
-                            <a href="https://www.amazon.in" target="_blank" class="marketplace-badge" title="Buy Gastro Wellness on Amazon.in">
+                            <a href="{{ setting('amazon_url') ?: 'https://www.amazon.in' }}" target="_blank" rel="noopener noreferrer" class="marketplace-badge" title="Buy Gastro Wellness on Amazon.in">
                                 <img src="{{ base_public_url('assets/img/marketplace-amazon.png') }}?v=2" alt="Amazon.in">
                             </a>
-                            <a href="https://www.flipkart.com" target="_blank" class="marketplace-badge" title="Buy Gastro Wellness on Flipkart">
+                            <a href="{{ setting('flipkart_url') ?: 'https://www.flipkart.com' }}" target="_blank" rel="noopener noreferrer" class="marketplace-badge" title="Buy Gastro Wellness on Flipkart">
                                 <img src="{{ base_public_url('assets/img/marketplace-flipkart.png') }}?v=2" alt="Flipkart">
                             </a>
                         </div>
@@ -777,14 +932,14 @@
                 <span class="m-0 fw-bold" id="drawer-subtotal" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; color: #064E3B;">{{ money($drawerTotals['subtotal'] ?? 0) }}</span>
             </div>
             <div class="d-flex align-items-center justify-content-between w-100 mb-2 pb-1 border-bottom" style="border-color: #E2ECE5 !important;">
-                <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 700; color: #64748B; letter-spacing: 0.6px; text-transform: uppercase;">SHIPPING</span>
-                <span class="m-0 fw-bold font-13" id="drawer-shipping" style="color: {{ ($drawerTotals['shippingCharge'] ?? 0) > 0 ? '#1F2937' : '#087A45' }};">
-                    @if(($drawerTotals['shippingCharge'] ?? 0) > 0)
-                        {{ money($drawerTotals['shippingCharge']) }}
-                    @else
-                        <i class="fa-solid fa-truck-fast me-1 font-11"></i> FREE
-                    @endif
-                </span>
+                <!--<span style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 700; color: #64748B; letter-spacing: 0.6px; text-transform: uppercase;">SHIPPING</span>-->
+                <!--<span class="m-0 fw-bold font-13" id="drawer-shipping" style="color: {{ ($drawerTotals['shippingCharge'] ?? 0) > 0 ? '#1F2937' : '#087A45' }};">-->
+                <!--    @if(($drawerTotals['shippingCharge'] ?? 0) > 0)-->
+                <!--        {{ money($drawerTotals['shippingCharge']) }}-->
+                <!--    @else-->
+                <!--        <i class="fa-solid fa-truck-fast me-1 font-11"></i> FREE-->
+                <!--    @endif-->
+                <!--</span>-->
             </div>
             <div class="kpv-drawer-actions">
                 <a href="{{ route('cart.index') }}" class="kpv-drawer-btn kpv-drawer-btn-secondary">VIEW CART</a>
@@ -933,7 +1088,7 @@
                             <img src="${p.image}" alt="${p.name}">
                             <div class="flex-grow-1">
                                 <div class="fw-semibold font-14 text-dark">${p.name}</div>
-                                <div class="text-success fw-bold font-13">₹${parseFloat(p.price).toFixed(2)}</div>
+                                <div class="text-success fw-bold font-13">₹${(parseFloat(p.price) % 1 === 0) ? parseInt(p.price, 10) : parseFloat(p.price).toFixed(2)}</div>
                             </div>
                         </a>
                     `).join('');
@@ -1046,6 +1201,119 @@
             .fail(() => {
                 showToast('Failed to proceed to checkout. Please try again.', 'danger');
                 btn.prop('disabled', false).removeClass('opacity-75');
+            });
+        });
+
+        // Global helper to keep Cart Drawer + Header Badge + Product Page Qty synced without page refresh
+        window.syncCartDrawerFromResponse = function(res) {
+            if (!res || !res.success) return;
+            if (res.count !== undefined) {
+                $('#header-cart-count, #drawer-cart-count').text(res.count);
+            }
+            if (res.html) {
+                $('#drawer-cart-items').html(res.html);
+            }
+            if (res.subtotal || res.formatted_subtotal) {
+                $('#drawer-subtotal').text(res.subtotal || res.formatted_subtotal);
+            }
+        };
+
+        // Drawer Update Cart Item Quantity (AJAX, no page refresh)
+        const drawerUpdating = {};
+        $(document).on('click', '.btn-drawer-qty', function(e) {
+            e.preventDefault();
+            const btn = $(this);
+            const cartId = btn.data('cart-id');
+            const delta = parseInt(btn.data('delta'), 10);
+            if (drawerUpdating[cartId]) return;
+
+            const qtyEl = $(`#drawer-qty-${cartId}`);
+            const currentQty = parseInt(qtyEl.text(), 10) || 1;
+            const newQty = currentQty + delta;
+
+            if (newQty < 1 || newQty > 50) return;
+
+            drawerUpdating[cartId] = true;
+            qtyEl.text(newQty);
+            $(`#drawer-stepper-${cartId}`).css('opacity', '0.6');
+
+            $.ajax({
+                url: '{{ url("/cart") }}/' + cartId,
+                type: 'PATCH',
+                data: { quantity: newQty }
+            }).done(res => {
+                if (res.success) {
+                    if (res.count !== undefined) {
+                        $('#header-cart-count, #drawer-cart-count').text(res.count);
+                    }
+                    if (res.item_quantity !== undefined) {
+                        qtyEl.text(res.item_quantity);
+                        $(`#qty-desktop-${cartId}, #qty-mobile-${cartId}`).text(res.item_quantity);
+
+                        // Sync Product Detail page qty input if this product is currently open
+                        const productId = $(`#drawer-item-${cartId}`).data('product-id');
+                        const productQtyInput = $('#qty-input');
+                        const productAddBtn = $('.btn-add-to-cart[data-product-id]').first();
+                        if (productId && productQtyInput.length && productAddBtn.data('product-id') == productId) {
+                            productQtyInput.val(res.item_quantity);
+                        }
+                    }
+                    if (res.item_line_total) {
+                        $(`#drawer-price-${cartId}`).text(res.item_line_total);
+                        $(`#total-desktop-${cartId}, #total-mobile-${cartId}`).text(res.item_line_total);
+                    }
+                    if (res.subtotal || res.formatted_subtotal) {
+                        $('#drawer-subtotal').text(res.subtotal || res.formatted_subtotal);
+                        $('#summary-subtotal').text(res.formatted_subtotal || res.subtotal);
+                    }
+
+                    // Sync Cart Page summary if currently on /cart
+                    if ($('#summary-grand-total').length) {
+                        if (res.has_discount && res.formatted_discount) {
+                            $('#summary-discount-row').show();
+                            $('#summary-discount').text('-' + res.formatted_discount);
+                        } else if (!res.has_discount) {
+                            $('#summary-discount-row').hide();
+                        }
+
+                        if (res.is_free_shipping) {
+                            $('#summary-shipping')
+                                .html('<i class="fa-solid fa-truck-fast me-1"></i> FREE')
+                                .addClass('text-success font-13')
+                                .removeClass('text-dark');
+                        } else if (res.formatted_shipping) {
+                            $('#summary-shipping')
+                                .text(res.formatted_shipping)
+                                .addClass('text-dark')
+                                .removeClass('text-success font-13');
+                        }
+
+                        if (res.formatted_total) {
+                            $('#summary-grand-total, #mobile-total-payable').text(res.formatted_total);
+                        }
+
+                        if (res.count !== undefined) {
+                            let itemWord = res.count === 1 ? 'Item' : 'Items';
+                            let itemWordLower = res.count === 1 ? 'item' : 'items';
+                            $('#cart-heading-count').text(`${res.count} ${itemWord} in Cart`);
+                            $('#summary-items-count').text(`${res.count} ${itemWordLower}`);
+                        }
+
+                        if (typeof syncCouponsList === 'function') {
+                            const activeApplied = $('#applied-coupon-wrapper').is(':visible') ? $('#applied-coupon-code-text').text().trim() : null;
+                            syncCouponsList(activeApplied);
+                        }
+                    }
+                } else {
+                    qtyEl.text(currentQty);
+                }
+            }).fail(xhr => {
+                qtyEl.text(currentQty);
+                const msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Failed to update quantity.';
+                showToast(msg, 'danger');
+            }).always(() => {
+                $(`#drawer-stepper-${cartId}`).css('opacity', '1');
+                drawerUpdating[cartId] = false;
             });
         });
 

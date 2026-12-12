@@ -19,7 +19,16 @@ if (!function_exists('setting')) {
 if (!function_exists('money')) {
     function money(float $amount): string
     {
-        return setting('currency_symbol', '₹') . number_format($amount, 2);
+        $decimals = (abs($amount - round($amount)) < 0.001) ? 0 : 2;
+        return setting('currency_symbol', '₹') . number_format($amount, $decimals);
+    }
+}
+
+if (!function_exists('money_num')) {
+    function money_num(float $amount): string
+    {
+        $decimals = (abs($amount - round($amount)) < 0.001) ? 0 : 2;
+        return number_format($amount, $decimals);
     }
 }
 

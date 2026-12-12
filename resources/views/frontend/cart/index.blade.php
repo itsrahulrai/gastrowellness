@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Shopping Cart - GastroWellness')
+@section('meta_robots', 'noindex, nofollow')
 
 @push('styles')
 <style>
@@ -637,6 +638,148 @@
     }
 
     /* ==============================================================
+       AVAILABLE COUPONS & OFFERS IN CART
+    ============================================================== */
+    .kpv-available-coupons-wrap {
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px dashed #D1D5DB;
+    }
+    .kpv-available-coupons-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+    .kpv-available-coupons-title {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #064E3B;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .kpv-available-coupons-count {
+        background: #EFF8F1;
+        color: #087A45;
+        border: 1px solid #B8DFC7;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 20px;
+    }
+    .kpv-coupon-item-card {
+        background: #FFFFFF;
+        border: 1.5px dashed #B8DFC7;
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        transition: all 0.2s ease;
+        position: relative;
+    }
+    .kpv-coupon-item-card:hover {
+        border-color: #087A45;
+        background: #F8FAF8;
+        box-shadow: 0 4px 12px rgba(8, 122, 69, 0.08);
+    }
+    .kpv-coupon-item-card.is-applied {
+        background: #F0FDF4;
+        border-color: #16A34A;
+        border-style: solid;
+    }
+    .kpv-coupon-item-card.is-locked {
+        background: #F9FAFB;
+        border-color: #E5E7EB;
+        opacity: 0.92;
+    }
+    .kpv-coupon-item-main {
+        flex: 1;
+        min-width: 0;
+    }
+    .kpv-coupon-code-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: #EFF8F1;
+        border: 1px dashed #087A45;
+        color: #087A45;
+        font-weight: 800;
+        font-size: 0.80rem;
+        padding: 2px 8px;
+        border-radius: 6px;
+        letter-spacing: 0.5px;
+    }
+    .kpv-coupon-item-discount {
+        font-size: 0.88rem;
+        font-weight: 800;
+        color: #111827;
+    }
+    .kpv-coupon-item-desc {
+        font-size: 0.78rem;
+        color: #4B5563;
+        margin-top: 2px;
+        line-height: 1.35;
+    }
+    .kpv-coupon-item-condition {
+        font-size: 0.76rem;
+        margin-top: 4px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .kpv-coupon-apply-btn {
+        background: #FFFFFF;
+        color: #087A45;
+        border: 1.5px solid #087A45;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: 0.78rem;
+        padding: 5px 16px;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    .kpv-coupon-apply-btn:hover {
+        background: #087A45;
+        color: #FFFFFF;
+        box-shadow: 0 2px 6px rgba(8, 122, 69, 0.2);
+    }
+    .kpv-coupon-applied-btn {
+        background: #087A45;
+        color: #FFFFFF;
+        border: 1.5px solid #087A45;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: 0.76rem;
+        padding: 4px 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        cursor: default;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    .kpv-coupon-locked-btn {
+        background: #F3F4F6;
+        color: #9CA3AF;
+        border: 1px solid #D1D5DB;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.74rem;
+        padding: 4px 12px;
+        cursor: not-allowed;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    /* ==============================================================
        EXACT MATCH: LUXURY AYURVEDIC CELEBRATION TOAST MODAL
        (Matching User Reference Image + Ultra Mobile Responsive)
     ============================================================== */
@@ -1176,6 +1319,103 @@
                             </div>
 
                             <div id="coupon-message" class="mt-2 font-13"></div>
+
+                            {{-- Available Coupons List --}}
+                            @if(isset($activeCoupons) && $activeCoupons->isNotEmpty())
+                                @php
+                                    $currentSubtotal = (float) ($totals['subtotal'] ?? 0);
+                                    $appliedCode = strtoupper(trim(session('coupon_code', '')));
+                                @endphp
+                                <div class="kpv-available-coupons-wrap">
+                                    <div class="kpv-available-coupons-header">
+                                        <span class="kpv-available-coupons-title">
+                                            <i class="fa-solid fa-sparkles text-success"></i> Available Offers
+                                        </span>
+                                        <span class="kpv-available-coupons-count">
+                                            {{ $activeCoupons->count() }} {{ \Illuminate\Support\Str::plural('Offer', $activeCoupons->count()) }}
+                                        </span>
+                                    </div>
+
+                                    <div class="kpv-coupon-list">
+                                        @foreach($activeCoupons as $c)
+                                            @php
+                                                $codeUpper = strtoupper(trim($c->code));
+                                                $isApplied = ($appliedCode === $codeUpper);
+                                                $minOrder = (float) ($c->min_order_amount ?? 0);
+                                                $isEligible = ($currentSubtotal >= $minOrder);
+                                                $diff = $minOrder - $currentSubtotal;
+                                            @endphp
+                                            <div class="kpv-coupon-item-card {{ $isApplied ? 'is-applied' : (!$isEligible ? 'is-locked' : '') }}" id="coupon-card-{{ $codeUpper }}" data-code="{{ $codeUpper }}" data-min="{{ $minOrder }}">
+                                                <div class="kpv-coupon-item-main">
+                                                    <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                                                        <span class="kpv-coupon-code-badge">
+                                                            <i class="fa-solid fa-ticket-simple"></i> {{ $codeUpper }}
+                                                        </span>
+                                                        <span class="kpv-coupon-item-discount">
+                                                            @if($c->type === 'percentage')
+                                                                Save {{ rtrim(rtrim(number_format($c->value, 2), '0'), '.') }}%
+                                                                @if($c->max_discount_amount)
+                                                                    <span class="font-11 text-muted fw-normal">(up to ₹{{ number_format($c->max_discount_amount, 0) }})</span>
+                                                                @endif
+                                                            @else
+                                                                Flat ₹{{ number_format($c->value, 0) }} OFF
+                                                            @endif
+                                                        </span>
+                                                    </div>
+
+                                                    @if($c->description)
+                                                        <div class="kpv-coupon-item-desc">{{ $c->description }}</div>
+                                                    @endif
+
+                                                    <div class="kpv-coupon-item-condition">
+                                                        @if($isApplied)
+                                                            <span class="text-success fw-bold font-12">
+                                                                <i class="fa-solid fa-circle-check me-1"></i> Coupon code applied
+                                                            </span>
+                                                        @elseif($minOrder > 0)
+                                                            @if($isEligible)
+                                                                <span class="text-success font-12 fw-semibold">
+                                                                    <i class="fa-solid fa-circle-check me-1"></i> Valid on orders above ₹{{ number_format($minOrder, 0) }}
+                                                                </span>
+                                                            @else
+                                                                <span class="text-danger font-12 fw-medium">
+                                                                    <i class="fa-solid fa-lock text-muted me-1"></i> Add <strong>₹{{ money_num($diff) }}</strong> more to unlock
+                                                                </span>
+                                                            @endif
+                                                        @else
+                                                            <span class="text-success font-12 fw-semibold">
+                                                                <i class="fa-solid fa-circle-check me-1"></i> Valid on all orders
+                                                            </span>
+                                                        @endif
+                                                    </div>
+                                                </div>
+
+                                                <div class="kpv-coupon-item-action">
+                                                    @if($isApplied)
+                                                        <span class="kpv-coupon-applied-btn">
+                                                            <i class="fa-solid fa-check"></i> Applied
+                                                        </span>
+                                                    @elseif($isEligible)
+                                                        <button type="button" 
+                                                                class="kpv-coupon-apply-btn" 
+                                                                onclick="applyDirectCoupon('{{ $codeUpper }}')" 
+                                                                data-code="{{ $codeUpper }}">
+                                                            Apply
+                                                        </button>
+                                                    @else
+                                                        <button type="button" 
+                                                                disabled 
+                                                                class="kpv-coupon-locked-btn" 
+                                                                title="Add ₹{{ money_num($diff) }} more items to your cart to use this offer">
+                                                            <i class="fa-solid fa-lock me-1"></i> Locked
+                                                        </button>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
                         </div>
 
                         {{-- Cart Clinical Trust Strip --}}
@@ -1238,15 +1478,9 @@
                             </div>
 
                             {{-- Checkout Action --}}
-                            @auth
-                                <a href="{{ route('checkout.index') }}" class="kpv-btn-checkout">
-                                    Proceed to Checkout <i class="fa-solid fa-arrow-right"></i>
-                                </a>
-                            @else
-                                <a href="{{ route('login') }}" class="kpv-btn-checkout">
-                                    Login to Checkout <i class="fa-solid fa-arrow-right"></i>
-                                </a>
-                            @endauth
+                            <a href="{{ route('checkout.index') }}" class="kpv-btn-checkout">
+                                Proceed to Checkout <i class="fa-solid fa-arrow-right"></i>
+                            </a>
 
                             <a href="{{ route('shop') }}" class="kpv-btn-continue">
                                 <i class="fa-solid fa-cart-plus"></i> Continue Shopping
@@ -1292,15 +1526,9 @@
                             {{ money($totals['total']) }}
                         </div>
                     </div>
-                    @auth
-                        <a href="{{ route('checkout.index') }}" class="btn kpv-btn-checkout font-13 fw-bold" style="width: auto; height: 42px; margin: 0; padding: 0 20px; border-radius: 8px;">
-                            Checkout <i class="fa-solid fa-arrow-right ms-1"></i>
-                        </a>
-                    @else
-                        <a href="{{ route('login') }}" class="btn kpv-btn-checkout font-13 fw-bold" style="width: auto; height: 42px; margin: 0; padding: 0 20px; border-radius: 8px;">
-                            Login to Checkout <i class="fa-solid fa-arrow-right ms-1"></i>
-                        </a>
-                    @endauth
+                    <a href="{{ route('checkout.index') }}" class="btn kpv-btn-checkout font-13 fw-bold" style="width: auto; height: 42px; margin: 0; padding: 0 20px; border-radius: 8px;">
+                        Checkout <i class="fa-solid fa-arrow-right ms-1"></i>
+                    </a>
                 </div>
 
             @endif
@@ -1466,13 +1694,25 @@
                     $('#mobile-total-payable').text(res.formatted_total);
                 }
 
-                // Update badge item counts
+                // Update badge item counts & sync drawer
                 if (res.count !== undefined) {
                     $('#header-cart-count, #drawer-cart-count').text(res.count);
                     let itemWord = res.count === 1 ? 'Item' : 'Items';
                     let itemWordLower = res.count === 1 ? 'item' : 'items';
                     $('#cart-heading-count').text(`${res.count} ${itemWord} in Cart`);
                     $('#summary-items-count').text(`${res.count} ${itemWordLower}`);
+                }
+                if (res.html) {
+                    $('#drawer-cart-items').html(res.html);
+                }
+                if (res.subtotal || res.formatted_subtotal) {
+                    $('#drawer-subtotal').text(res.subtotal || res.formatted_subtotal);
+                }
+
+                // Sync available coupon cards when subtotal updates
+                if (typeof syncCouponsList === 'function') {
+                    const activeApplied = $('#applied-coupon-wrapper').is(':visible') ? $('#applied-coupon-code-text').text().trim() : null;
+                    syncCouponsList(activeApplied);
                 }
             } else {
                 $(`#qty-desktop-${id}`).text(previousQty);
@@ -1575,6 +1815,11 @@
                     $('#mobile-total-payable').text(res.formatted_total);
                 }
 
+                // Update available coupon list state
+                if (typeof syncCouponsList === 'function') {
+                    syncCouponsList(res.coupon_code || code.toUpperCase());
+                }
+
                 // Trigger celebratory animation across the website!
                 launchFullWebsiteCelebration(res.coupon_code || code.toUpperCase(), res.formatted_discount || ('₹' + (res.discount || 0)));
 
@@ -1628,11 +1873,55 @@
                     $('#summary-grand-total').text(res.formatted_total);
                     $('#mobile-total-payable').text(res.formatted_total);
                 }
+
+                // Sync available coupon cards back to unlocked/locked state
+                if (typeof syncCouponsList === 'function') {
+                    syncCouponsList(null);
+                }
             } else {
                 location.reload();
             }
         }).fail(() => {
             location.reload();
+        });
+    }
+
+    function applyDirectCoupon(code) {
+        const input = document.getElementById('coupon-input');
+        if (input) {
+            input.value = code;
+        }
+        applyCouponCode();
+    }
+
+    function syncCouponsList(appliedCode) {
+        const subtotalText = $('#summary-subtotal').text().replace(/[^0-9.]/g, '');
+        const currentSubtotal = parseFloat(subtotalText) || 0;
+
+        $('.kpv-coupon-item-card').each(function() {
+            const card = $(this);
+            const cardCode = card.data('code') || '';
+            const minOrder = parseFloat(card.data('min') || 0);
+            const isEligible = (currentSubtotal >= minOrder);
+
+            if (appliedCode && cardCode.toString().toUpperCase() === appliedCode.toString().toUpperCase()) {
+                card.addClass('is-applied').removeClass('is-locked');
+                card.find('.kpv-coupon-item-action').html('<span class="kpv-coupon-applied-btn"><i class="fa-solid fa-check"></i> Applied</span>');
+                card.find('.kpv-coupon-item-condition').html('<span class="text-success fw-bold font-12"><i class="fa-solid fa-circle-check me-1"></i> Coupon code applied</span>');
+            } else {
+                card.removeClass('is-applied');
+                if (isEligible) {
+                    card.removeClass('is-locked');
+                    card.find('.kpv-coupon-item-action').html('<button type="button" class="kpv-coupon-apply-btn" onclick="applyDirectCoupon(\'' + cardCode + '\')" data-code="' + cardCode + '">Apply</button>');
+                    card.find('.kpv-coupon-item-condition').html(minOrder > 0 ? '<span class="text-success font-12 fw-semibold"><i class="fa-solid fa-circle-check me-1"></i> Valid on orders above ₹' + Math.round(minOrder) + '</span>' : '<span class="text-success font-12 fw-semibold"><i class="fa-solid fa-circle-check me-1"></i> Valid on all orders</span>');
+                } else {
+                    card.addClass('is-locked');
+                    let rawDiff = minOrder - currentSubtotal;
+                    let diff = (Math.abs(rawDiff - Math.round(rawDiff)) < 0.01) ? Math.round(rawDiff).toString() : rawDiff.toFixed(2);
+                    card.find('.kpv-coupon-item-action').html('<button type="button" disabled class="kpv-coupon-locked-btn" title="Add ₹' + diff + ' more items to your cart to use this offer"><i class="fa-solid fa-lock me-1"></i> Locked</button>');
+                    card.find('.kpv-coupon-item-condition').html('<span class="text-danger font-12 fw-medium"><i class="fa-solid fa-lock text-muted me-1"></i> Add <strong>₹' + diff + '</strong> more to unlock</span>');
+                }
+            }
         });
     }
 

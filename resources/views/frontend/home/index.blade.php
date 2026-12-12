@@ -27,13 +27,13 @@
         ];
 
         $cardMeta = [
-            0 => ['tag' => 'GUT HEALTH', 'cat' => 'Gut & Digestion Care', 'tagClass' => '', 'icon' => 'fa-leaf', 'rating' => '4.8', 'reviews' => '120+'],
-            1 => ['tag' => 'DOCTOR PRESCRIBED', 'cat' => 'Fissure & Piles Relief', 'tagClass' => 'tag-orange', 'icon' => 'fa-user-doctor', 'rating' => '4.6', 'reviews' => '98+'],
-            2 => ['tag' => 'PILES CARE', 'cat' => 'Piles & Anorectal Care', 'tagClass' => '', 'icon' => 'fa-seedling', 'rating' => '4.7', 'reviews' => '110+'],
-            3 => ['tag' => 'TOP RATED', 'cat' => 'Wound & Tissue Healing', 'tagClass' => 'tag-gold', 'icon' => '', 'rating' => '4.9', 'reviews' => '210+'],
-            4 => ['tag' => 'LIVER HEALTH', 'cat' => 'Acidity & Liver Support', 'tagClass' => '', 'icon' => 'fa-shield-halved', 'rating' => '4.6', 'reviews' => '95+'],
-            5 => ['tag' => 'DOCTOR PRESCRIBED', 'cat' => 'Fatty Liver & Detox', 'tagClass' => 'tag-orange', 'icon' => 'fa-user-doctor', 'rating' => '4.7', 'reviews' => '98+'],
-            6 => ['tag' => 'FISTULA CARE', 'cat' => 'Liver & Gut Wellness', 'tagClass' => '', 'icon' => 'fa-award', 'rating' => '4.9', 'reviews' => '76+'],
+            0 => ['tag' => 'GUT HEALTH', 'cat' => 'Gut & Digestion Care', 'tagClass' => '', 'icon' => 'fa-leaf', 'rating' => '4.8', 'reviews' => '10'],
+            1 => ['tag' => 'DOCTOR PRESCRIBED', 'cat' => 'Fissure & Piles Relief', 'tagClass' => 'tag-orange', 'icon' => 'fa-user-doctor', 'rating' => '4.7', 'reviews' => '10'],
+            2 => ['tag' => 'PILES CARE', 'cat' => 'Piles & Anorectal Care', 'tagClass' => '', 'icon' => 'fa-seedling', 'rating' => '4.8', 'reviews' => '10'],
+            3 => ['tag' => 'TOP RATED', 'cat' => 'Wound & Tissue Healing', 'tagClass' => 'tag-gold', 'icon' => '', 'rating' => '4.9', 'reviews' => '10'],
+            4 => ['tag' => 'LIVER HEALTH', 'cat' => 'Acidity & Liver Support', 'tagClass' => '', 'icon' => 'fa-shield-halved', 'rating' => '4.7', 'reviews' => '10'],
+            5 => ['tag' => 'DOCTOR PRESCRIBED', 'cat' => 'Fatty Liver & Detox', 'tagClass' => 'tag-orange', 'icon' => 'fa-user-doctor', 'rating' => '4.8', 'reviews' => '10'],
+            6 => ['tag' => 'FISTULA CARE', 'cat' => 'Liver & Gut Wellness', 'tagClass' => '', 'icon' => 'fa-award', 'rating' => '4.9', 'reviews' => '10'],
         ];
     @endphp
 
@@ -215,9 +215,11 @@
                                 <div class="gastro-arc-category">
                                     {{ $prod->category ? $prod->category->name : ($meta['cat'] ?? 'Ayurvedic Wellness') }}
                                 </div>
+                                {{--
                                 <div class="gastro-arc-rating">
                                     <i class="fa-solid fa-star"></i> {{ $meta['rating'] }} <span class="reviews-count">({{ $meta['reviews'] }} reviews)</span>
                                 </div>
+                                --}}
                                 <div class="gastro-arc-bottom-row">
                                     <div class="gastro-arc-prices">
                                         <span class="gastro-arc-price">{{ money($prod->effective_price) }}</span>
@@ -325,7 +327,7 @@
             });
         }
     @endphp
-
+<!-- 
     <section class="gastro-concern-section">
         <div class="container">
             <div class="d-flex align-items-center justify-content-between gastro-concern-header mb-3">
@@ -407,7 +409,7 @@
                 </div>
             </div>
         </div>
-    </section>
+    </section> -->
 
     <script>
         (function() {
@@ -461,7 +463,7 @@
     {{-- ==============================================================
          3. CLINICAL HERITAGE & HEALTHCARE FOCUS (CPF 22+ YEARS) - ABOUT GASTRO WELLNESS
     ============================================================== --}}
-    <section class="py-5 bg-white border-top border-bottom" style="border-color: #B8DFC7 !important;">
+    <!-- <section class="py-5 bg-white border-top border-bottom" style="border-color: #B8DFC7 !important;">
         <div class="container">
             <div class="row align-items-center g-5">
                 
@@ -567,7 +569,7 @@
 
             </div>
         </div>
-    </section>
+    </section> -->
 
 
     {{-- ==============================================================
@@ -664,7 +666,7 @@
                         <div>
                             <span class="gastro-cert-badge">Govt. Verified</span>
                             <div class="gastro-cert-img-pod">
-                                <img src="{{ base_public_url('assets/img/AYUSH_Certified.webp') }}" alt="Ministry of AYUSH" loading="lazy" decoding="async" width="80" height="80">
+                                <img src="{{ base_public_url('assets/img/ayush_bharat.png') }}" alt="Ministry of AYUSH" loading="lazy" decoding="async" width="80" height="80">
                             </div>
                             <h6 class="gastro-cert-title">Ministry of AYUSH</h6>
                             <p class="gastro-cert-desc">Certified herbal protocols</p>
@@ -681,7 +683,7 @@
                         <div>
                             <span class="gastro-cert-badge">Manufacturing Standard</span>
                             <div class="gastro-cert-img-pod">
-                                <img src="{{ base_public_url('assets/img/GMP_Certified.webp') }}" alt="GMP Certified" loading="lazy" decoding="async" width="80" height="80">
+                                <img src="{{ base_public_url('assets/img/GMP_Certified.png') }}" alt="GMP Certified" loading="lazy" decoding="async">
                             </div>
                             <h6 class="gastro-cert-title">WHO-GMP Facility</h6>
                             <p class="gastro-cert-desc">Strict hygienic production</p>
@@ -698,7 +700,7 @@
                         <div>
                             <span class="gastro-cert-badge">Pure &amp; Safe</span>
                             <div class="gastro-cert-img-pod">
-                                <img src="{{ base_public_url('assets/img/No_Added_Sugar.webp') }}" alt="No Added Sugar" loading="lazy" decoding="async" width="80" height="80">
+                                <img src="{{ base_public_url('assets/img/No_Added_Sugar_BLACK.png') }}" alt="No Added Sugar" loading="lazy" decoding="async">
                             </div>
                             <h6 class="gastro-cert-title">No Added Sugar</h6>
                             <p class="gastro-cert-desc">Diabetic safe ingredients</p>
@@ -715,7 +717,7 @@
                         <div>
                             <span class="gastro-cert-badge">100% Clean</span>
                             <div class="gastro-cert-img-pod">
-                                <img src="{{ base_public_url('assets/img/No_Artificial_Flavour_or_Colour.webp') }}" alt="No Artificial Colors" loading="lazy" decoding="async" width="80" height="80">
+                                <img src="{{ base_public_url('assets/img/No_Artificial_Flavour_or_Colour_BLACK.png') }}" alt="No Artificial Colors" loading="lazy" decoding="async">
                             </div>
                             <h6 class="gastro-cert-title">No Harmful Chemicals</h6>
                             <p class="gastro-cert-desc">Zero artificial colors or flavours</p>
